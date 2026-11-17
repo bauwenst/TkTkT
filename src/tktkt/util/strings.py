@@ -188,6 +188,12 @@ def substrings(s: str) -> Iterator[str]:
             yield s[i:i+l]
 
 
+def halvings(s: str) -> Iterator[tuple[str,str]]:
+    """Returns all possible ways to split the given string into 2 non-empty parts."""
+    for i in range(len(s)-1):
+        yield s[:i+1], s[i+1:]
+
+
 def findLongestCommonPrefix(strings: Iterable[str]) -> str:
     ref = None
     for string in strings:

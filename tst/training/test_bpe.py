@@ -1,7 +1,7 @@
 import logging
 import datasets
 
-from tktkt.models.bpe.vocabularisation import BPEVocabulariser, BpeTrainerImplementation
+from tktkt.vocabularisers.bpe.vanilla import BPEVocabulariser, BpeTrainerImplementation
 from tktkt.factories.preprocessors import ModernEnglishPreprocessor, KudoSpaceMarker
 from tktkt.util.printing import setLoggingLevel
 
@@ -32,7 +32,7 @@ def test_picky():
     corpus = datasets.load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="train", streaming=True).filter(pipe(pipe(dictget("text"), str.strip), bool)).take(50_000)
 
     from tktkt.factories.preprocessors import Prefab2, KudoSpaceMarker
-    from tktkt.models.bpe.picky import PickyBPEVocabulariser
+    from tktkt.tokenisers.bpe.picky import PickyBPEVocabulariser
     vocabulariser = PickyBPEVocabulariser(
         preprocessor=Prefab2(KudoSpaceMarker),
         vocab_size=32768,

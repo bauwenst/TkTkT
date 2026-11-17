@@ -2,9 +2,9 @@
 Some common instantiations of preparation functions.
 """
 from ..interfaces.preprocessors import *
-from ..preparation.splitters import *
-from ..preparation.mappers import *
-from ..preparation.huggingface import *
+from ..preprocessors.splitters import *
+from ..preprocessors.mappers import *
+from ..preprocessors.huggingface import *
 
 # Most common space markers
 SennrichSpaceMarker = BoundaryMarker("</w>",    detached=False, location=BoundaryMarkerLocation.END)       # Sennrich 2016

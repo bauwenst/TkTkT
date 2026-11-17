@@ -1,6 +1,6 @@
 from tktkt.factories.artifacts import BPE50k_RobertaBase
 from tktkt.factories.tokenisers import Factory_BPE
-from tktkt.models.random.generationbased import RandomVocabSegmentation_GenerateAll, indicesToTokens, generateSegmentationIndices_exponentialSpace
+from tktkt.tokenisers.random.legacy.generationbased import RandomVocabSegmentation_GenerateAll, indicesToTokens, generateSegmentationIndices_exponentialSpace
 from tktkt.factories.preprocessors import IdentityPreprocessor
 
 
@@ -17,7 +17,7 @@ def test_word():
 
 
 def test_segmentationAmount():
-    from tktkt.evaluation.fertility import preprocessThenCountValidSegmentations
+    from tktkt.evaluators.fertility import preprocessThenCountValidSegmentations
     from modest.languages.english import English_Celex
 
     tk = Factory_BPE(files=BPE50k_RobertaBase()).buildTokeniser()
@@ -38,7 +38,7 @@ def test_markov_forwardbackward_equivalence():
     from transformers import AutoTokenizer
 
     from tktkt.factories.preprocessors import ModernEnglishPreprocessor, RobertaSpaceMarker
-    from tktkt.models.random.grampa import RandomVocabSegmentation_GreedyMarkov, PowerNormalisation
+    from tktkt.tokenisers.random.grampa import RandomVocabSegmentation_GreedyMarkov, PowerNormalisation
 
     vocab = AutoTokenizer.from_pretrained("pdelobelle/robbert-v2-dutch-base").get_vocab()
 
@@ -72,7 +72,7 @@ def test_rejection_graph():
     """
     Tests the graph-based uniform segmentation sampler by Cognetta (2024).
     """
-    from tktkt.models.random.rejectionsampling import RandomVocabSegmentation_RejectionSampling_UniformGraph
+    from tktkt.tokenisers.random.legacy.rejectionsampling import RandomVocabSegmentation_RejectionSampling_UniformGraph
     from tktkt.factories.artifacts import KudoPiece32ki_SlimPajama3M
 
     vocab = KudoPiece32ki_SlimPajama3M()

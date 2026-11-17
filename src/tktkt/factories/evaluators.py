@@ -1,9 +1,9 @@
 """
 Example evaluation pipelines.
 """
-from ..evaluation.observing import *
-from ..evaluation.morphological import *
-from ..evaluation.entropy import *
+from ..evaluators.observing import *
+from ..evaluators.morphological import *
+from ..evaluators.entropy import *
 from ..interfaces import TokeniserWithVocabulary
 from ..util.types import Number
 

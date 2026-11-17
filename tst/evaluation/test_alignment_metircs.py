@@ -1,4 +1,4 @@
-from tktkt.evaluation.morphological import *
+from tktkt.evaluators.morphological import *
 
 
 def test_dilution():

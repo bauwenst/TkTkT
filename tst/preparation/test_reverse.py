@@ -2,8 +2,8 @@
 Rather than give a model the result of applying simple preprocessing + tokenisation,
 insert the reverse of each pretoken before tokenising and see if the model can figure this out.
 """
-from tktkt.preparation.mappers import PseudoByteMapping
-from tktkt.preparation.splitters import *
+from tktkt.preprocessors.mappers import PseudoByteMapping
+from tktkt.preprocessors.splitters import *
 
 
 class ModernEnglishPreprocessorWithReverse(PretokeniserSequence):
@@ -37,9 +37,9 @@ def tst_reversingprep():
 
     from tktkt.interfaces import Preprocessor
     from tktkt.factories.preprocessors import RobertaSpaceMarker
-    from tktkt.preparation.huggingface import HuggingFaceNormaliser, tn
-    from tktkt.preparation.mappers import IdentityMapper
-    from tktkt.models.huggingface.wrapper import HuggingFaceTokeniser
+    from tktkt.preprocessors.huggingface import HuggingFaceNormaliser, tn
+    from tktkt.preprocessors.mappers import IdentityMapper
+    from tktkt.tokenisers.huggingface.general import HuggingFaceTokeniser
 
     # Define preprocessor
     reversing_pretokeniser = ModernEnglishPreprocessorWithReverse(RobertaSpaceMarker, do_reverse=True)

@@ -1,6 +1,6 @@
 from tst.preamble import *
 
-from tktkt.preparation.perturbers import *
+from tktkt.preprocessors.perturbers import *
 
 def test_pops():
     example = "This is a specific test to see how many deletions happen."

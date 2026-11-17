@@ -25,8 +25,8 @@ import json
 
 from tktkt.factories.tokenisers import *
 from tktkt.util.timing import datetimeDashed
-from tktkt.evaluation.morphological import intrinsicEvaluation
-from tktkt.models.predictive.viterbi import *
+from tktkt.evaluators.morphological import intrinsicEvaluation
+from tktkt.tokenisers.predictive.viterbi import *
 from tktkt.paths import TkTkTPaths
 
 from modest.languages.english import English_Celex

@@ -1,9 +1,7 @@
-from tst.preamble import *
-
 from tktkt.factories.tokenisers import Factory_BoMMaSum_BPE
 from tktkt.interfaces.tokenisers import prepare_tokenise_decode
-from tktkt.visualisation.neural.splitpoints_probabilities import *
-from tktkt.models.random.generationbased import generateSegmentationIndices_fixedSpace
+from tktkt.visualisers.neural.splitpoints_probabilities import *
+from tktkt.tokenisers.random.legacy.generationbased import generateSegmentationIndices_fixedSpace
 from tktkt.util.strings import indicesToTokens
 
 from fiject import MultiHistogram, CacheMode
@@ -13,7 +11,7 @@ from modest.languages.english import English_Celex
 def test_probabilityVisualisation():
     # Classifier setup (this is only for illustration purposes; normally you would use a Factory for this!).
     from tktkt.paths import from_pretrained_absolutePath, TkTkTPaths
-    from tktkt.models.predictive.viterbi.objectives_guided import HuggingFaceForBinaryCharacterClassification, CanineTokenizer, CanineForTokenClassification
+    from tktkt.tokenisers.predictive.viterbi.objectives_guided import HuggingFaceForBinaryCharacterClassification, CanineTokenizer, CanineForTokenClassification
     tk = CanineTokenizer.from_pretrained("google/canine-c")
     core = from_pretrained_absolutePath(CanineForTokenClassification,
                                         TkTkTPaths.pathToCheckpoints() / "CANINE-C_2024-02-12_19-35-28")

@@ -1,4 +1,4 @@
-from tktkt.models.predictive.viterbi import *
+from tktkt.tokenisers.predictive.viterbi import *
 
 def makeTokeniser():
     from transformers import RobertaTokenizer

@@ -20,7 +20,7 @@ The pretokeniser is a sequence of:
 """
 from tst.preamble import *
 
-from tktkt.models.huggingface.wrapper import HuggingFaceTokeniser
+from tktkt.tokenisers.huggingface.general import HuggingFaceTokeniser
 
 from transformers import AutoTokenizer
 from transformers.models.albert.tokenization_albert import AlbertTokenizer

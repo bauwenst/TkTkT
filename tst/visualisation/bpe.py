@@ -3,7 +3,7 @@ def minimalWorkingExample():
     """
     Load a RoBERTa-base BPE tokeniser and visualise its BPE trees.
     """
-    from tktkt.visualisation.bpe.trees import BpeVisualiser
+    from tktkt.visualisers.bpe.trees import BpeVisualiser
 
     from tktkt.factories.tokenisers import Factory_BPE_Pythonic
     from tktkt.factories.artifacts import BPE50k_RobertaBase
@@ -45,7 +45,7 @@ def makeBPE3():
     """
     Yet another way is to load from a TkTkT checkpoint.
     """
-    from tktkt.models.bpe.base import ClassicBPE
+    from tktkt.tokenisers.bpe.vanilla import ClassicBPE
     return ClassicBPE.from_pretrained_tktkt(checkpoint="Bauwens/RoBERTa-nl_BPE-knockout_30k")
 
 
@@ -66,7 +66,7 @@ def makeBPEknockout():
 
 
 if __name__ == "__main__":
-    from tktkt.visualisation.bpe.trees import BpeVisualiser
+    from tktkt.visualisers.bpe.trees import BpeVisualiser
     bpe = makeBPEknockout()
     viz = BpeVisualiser(bpe)
     tokens, latex = viz.prepareAndTokenise_visualised_animated("horseshoe")

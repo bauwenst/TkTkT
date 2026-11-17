@@ -12,10 +12,11 @@ Quick navigation:
 
 ## Features
 ### Supported tokenisers
-All subword tokenisers are defined under `tktkt.models`. Many of these can be instantiated without much background knowledge using the factory classes in `tktkt.factories`.
+All subword tokenisers are defined under `tktkt.tokenisers`. Many of these can be instantiated without much background knowledge using the factory classes in `tktkt.factories`.
 Also, **any HuggingFace tokeniser** can be wrapped into a TkTkT tokeniser, and **any TkTkT tokeniser** can be wrapped into a HuggingFace tokeniser.
+All algorithms for creating new subword vocabularies live under `tktkt.vocabularisers`.
 
-Currently, the package implements:
+Currently, the TkTkT package implements:
 - Byte-pair encoding (BPE) tokenisers:
   - Classical **BPE** ([Sennrich et al., 2016](https://aclanthology.org/P16-1162/)), with added support for any word boundary marker (`Ġ`, `_`, `</w>`, ...) and *n*-ary merges (byte-tuple encoding, BTE).
   - **BPE-dropout** ([Provilkov et al., 2020](https://aclanthology.org/2020.acl-main.170/))
@@ -108,8 +109,8 @@ This allows much more powerful processing than regex, whilst being more easy to 
 this arguably complicated transformation:
 
 ```python
-from tktkt.preparation.splitters import *
-from tktkt.preparation.mappers import PseudoByteMapping
+from tktkt.preprocessors.splitters import *
+from tktkt.preprocessors.mappers import PseudoByteMapping
 from tktkt.factories.preprocessors import RobertaSpaceMarker
 
 
@@ -187,9 +188,10 @@ Often, a `TokeniserFactory` will take an `Artifacts` object to provide it any fi
 The packages is divided into the following submodules:
 - `tktkt.interfaces`: contains the main parent classes from which all other classes derive. 
   - The most important classes are `TextMapper`, `Pretokeniser`, `Preprocessor`, `Vocabulariser`, `Tokeniser`, `Artifacts`, and `TokeniserFactory`.
-- `tktkt.preparation`: contains all the text preprocessing tools.
-- `tktkt.models`: contains all the tokenisation (i.e. vocabularisation and/or segmentation) algorithms.
-- `tktkt.evaluation`: contains procedures with which to quantify a `Tokeniser` through inference.
+- `tktkt.preprocessors`: contains all the text preprocessing tools.
+- `tktkt.tokenisers`: contains all the algorithms for splitting text.
+- `tktkt.vocabularisers`: contains all the algorithms for creating vocabularies.
+- `tktkt.evaluators`: contains procedures with which to quantify a `Tokeniser` through inference.
 - `tktkt.factories`: contains a bunch of pre-defined constructor calls, for both vocabularies and tokenisers:
   - `tktkt.factories.artifacts`: contains classes that load the files for specific tokenisers.
   - `tktkt.factories.tokenisers`: contains tokeniser factories.
@@ -200,7 +202,7 @@ The packages is divided into the following submodules:
 - `tktkt.wrappers`: contains classes that wrap around existing tokenisers to equip them with more features.
   - `tktkt.wrappers.multiplexing`: alternate between multiple tokenisers within the same sentence.
   - `tktkt.wrappers.hashingvocab`: add a string-to-integer mapping to a `Tokeniser` that can produce any substring, turning it into a `TokeniserWithFiniteIdRange`.
-- `tktkt.visualisation`: contains procedures to generate explanatory LaTeX code about some models.
+- `tktkt.visualisers`: contains procedures to generate explanatory LaTeX code about some models.
 - `tktkt.util`: contains tools peripheral to tokenisation, like string formatting, combinatoric calculations, iterable functions, timing, etc...
 
 ## Installation
@@ -218,10 +220,11 @@ pip install tktkt[all,hf]
 ### HuggingFace compatibility
 In the example below, a BPE tokeniser is loaded from the HuggingFace hub as a `PreTrainedTokenizerFast` and converted into a TkTkT `Tokeniser` object.
 Then, this object is itself converted into a HuggingFace `PreTrainedTokenizer` again.
+
 ```python
 # Backwards-compatibility:
 from transformers import AutoTokenizer
-from tktkt.models.huggingface.wrapper import HuggingFaceTokeniser
+from tktkt.tokenisers.huggingface import HuggingFaceTokeniser
 
 hf_roberta = AutoTokenizer.from_pretrained("roberta-base")
 tktkt_roberta = HuggingFaceTokeniser(hf_roberta)
@@ -248,17 +251,17 @@ Here's a minimal working example to train a BPE tokeniser on the first 100 000 e
 ```python
 from datasets import load_dataset
 from tktkt.factories.preprocessors import ModernEnglishPreprocessor, KudoSpaceMarker
-from tktkt.models.bpe.vocabularisation import BPEVocabulariser
+from tktkt.vocabularisers.bpe.vanilla import BPEVocabulariser
 
-corpus        = load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="train", streaming=True).take(100_000)
-preprocessor  = ModernEnglishPreprocessor(marker=KudoSpaceMarker)
+corpus = load_dataset("Salesforce/wikitext", "wikitext-103-raw-v1", split="train", streaming=True).take(100_000)
+preprocessor = ModernEnglishPreprocessor(marker=KudoSpaceMarker)
 vocabulariser = BPEVocabulariser(preprocessor=preprocessor, vocab_size=32_768)
-results       = vocabulariser.vocabulariseFromHf(corpus, text_field="text")
+results = vocabulariser.vocabulariseFromHf(corpus, text_field="text")
 ```
 That's _**just 7 lines of code to get a tokeniser from a corpus!**_ To load the result into a HuggingFace-accelerated tokeniser, we can call
 
 ```python
-from tktkt.models.huggingface.bpe import HuggingFaceBPETokeniser
+from tktkt.tokenisers.huggingface.bpe import HuggingFaceBPETokeniser
 
 tokeniser = HuggingFaceBPETokeniser(
     preprocessor=results.preprocessorEffective(),
@@ -294,10 +297,11 @@ results into a tokeniser.
 
 ```python
 from tktkt.factories.preprocessors import ModernEnglishPreprocessor_SentencePieceCompatible, BoundaryMarkerLocation
-from tktkt.models.kudopiece.vocabularisation import *
+from tktkt.vocabularisers.kudopiece import *
 
 ### Your data iterator goes here.
-sentence_corpus: Iterable[str] = ...
+from datasets import load_dataset
+sentence_corpus = load_dataset("HuggingFaceFW/finewiki", "en", split="train", streaming=True)
 ###
 
 preprocessor = ModernEnglishPreprocessor_SentencePieceCompatible(
@@ -307,13 +311,11 @@ preprocessor = ModernEnglishPreprocessor_SentencePieceCompatible(
 trainer = KudoPieceVocabulariser(
     preprocessor=preprocessor,
     final_vocab_size=40_000,
-    arguments=KudoPieceArguments(character_coverage=0.9995),
-    file_stem="tutorial"
+    arguments=KudoPieceArguments(character_coverage=0.9995)
 )
 results = trainer.vocabulariseFromHf(sentence_corpus, text_field="text")
 
-
-from tktkt.models.kudopiece.segmentation import KudoPieceTokeniser
+from tktkt.tokenisers.kudopiece import KudoPieceTokeniser
 
 tokeniser = KudoPieceTokeniser(preprocessor=results.preprocessorNative(), model_file=results.getModelFile())
 print(tokeniser.prepareAndTokenise("Hello there, my good friend!"))
@@ -340,8 +342,9 @@ toy_preprocessor = Preprocessor(
 print(toy_preprocessor.do("This example will be preprocessed (even without a tokeniser)!"))
 ```
 This can then be used to instantiate any TkTkT tokeniser, whose functionality is decoupled from the preprocessor. For example:
+
 ```python
-from tktkt.models.greedy.directional import L2R_Greedy, Vocab
+from tktkt.tokenisers.greedy.directional import L2R_Greedy, Vocab
 from tktkt.factories.specials import NoSpecials
 
 tokeniser = L2R_Greedy(
@@ -361,8 +364,8 @@ for typical modern use-cases.
 
 ## Why does this package exist if we have HuggingFace `tokenizers`?
 First of all, note again that TkTkT has backwards compatibility with HuggingFace `tokenizers`. 
-There are wrapper classes for tokenisers under `tktkt.models.huggingface` and for normalisers/pretokenisers under
-`tktkt.preparation.huggingface`.
+There are wrapper classes for tokenisers under `tktkt.tokenisers.huggingface` and for normalisers/pretokenisers under
+`tktkt.preprocessors.huggingface`.
 
 Note also that the `tokenizers` package actually lacks most of the logic which the HuggingFace ecosystem uses for tokenisation.
 Both the main tokenisation interface (`PretrainedTokenizer`/`PretrainedFastTokenizer`) as well as deserialisation (`AutoTokenizer`) 
@@ -435,8 +438,18 @@ Here's a non-exhaustive list of reasons:
 
 There is also the [pyonmttok](https://github.com/OpenNMT/Tokenizer) package which has better design than `tokenizers`, but also sticks to BPE and KudoPiece.
 
-## Pronunciation
-The acronym stands for ToKeniser ToolKiT and is supposed to be pronounced fast (kind of like "tuh-kuh-tuh-kuh-ts" but as fast as you can). It is mandatory that you do this.
+## AI usage
+Below is a list of components in TkTkT that were _not_ hand-written. The package was developed manually
+almost entirely across about three years (2024, 2025, 2026) and evolved to suit the needs of [my research](https://scholar.google.com/citations?user=IGVkWVkAAAAJ).
+It is hence already tailored to practical applications.
 
-If you are Brazilian, you may pronounce it "tuca tuca" while playing [the official TkTkT theme song](https://open.spotify.com/track/2aX7w5bdbES8A9H5FDydSA)
-(yes, the demented state of modern-day tokeniser implementations will leave you with an equally demented taste in music; but [I dance salsa](https://bauwenst.github.io/categories/tutorials/dancing/) on the weekends).
+- Code and documentation relating to TokenMonster, because it is not natively implemented in Python.
+- The file `tktkt/tokenisers/kudopiece/_documented.py`.
+
+## Contributions
+You can always try to contribute a tokeniser to this package. There are not that many overarching conventions, except
+for file naming conventions:
+- The `tktkt/tokenisers` and `tktkt/vocabularisers` subpackages shall only contain _folders_, never `.py` files. 
+- When an algorithm's source code is contained by TkTkT, its file shall be called `native.py`.
+- Otherwise, our code wraps an external dependency, and the file shall be called after this dependency.
+  This is why we have a file `tktkt/tokenisers/sage/sage.py` and `tktkt/tokenisers/kudopiece/sp.py`.

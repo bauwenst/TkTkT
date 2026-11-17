@@ -3,8 +3,8 @@ from tst.preamble import *
 from transformers import AutoTokenizer
 from datasets import load_dataset
 
-from tktkt.evaluation.context import *
-from tktkt.models.huggingface.wrapper import HuggingFaceTokeniser
+from tktkt.evaluators.context import *
+from tktkt.tokenisers.huggingface.general import HuggingFaceTokeniser
 from tktkt.util.iterables import take
 from tktkt.util.dicts import invertdict
 from tktkt.util.types import NamedIterable

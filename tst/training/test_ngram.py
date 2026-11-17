@@ -1,10 +1,7 @@
-from tst.preamble import *
-
-
 def test_vocabulariser(N: int):
     import datasets
 
-    from tktkt.models.ngram.vocabularisation import NgramVocabulariser
+    from tktkt.vocabularisers.counters.ngram import NgramVocabulariser
     from tktkt.factories.preprocessors import TraditionalPretokeniser, PretokeniserSequence, \
         AddWordBoundary, PrefixWhitespaceAsMarker, IdentityMapper, TruncateAndNormalise, Preprocessor
 

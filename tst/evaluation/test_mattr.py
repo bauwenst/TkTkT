@@ -1,7 +1,7 @@
 from tst.preamble import *
 
-from tktkt.evaluation.entropy import getTokenDistributionFromSentences_and_analyse
-from tktkt.models.word.segmentation import IdentityTokeniserWithVocab
+from tktkt.evaluators.entropy import getTokenDistributionFromSentences_and_analyse
+from tktkt.tokenisers.trivial.identity import IdentityTokeniserWithVocab
 from tktkt.factories.preprocessors import Preprocessor, OnWhitespace
 from tktkt.util.types import NamedIterable
 

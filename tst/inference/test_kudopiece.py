@@ -1,4 +1,4 @@
-from tktkt.models.kudopiece.segmentation import KudoPieceTokeniser
+from tktkt.tokenisers.kudopiece.sp import KudoPieceTokeniser
 from tktkt.factories.preprocessors import IdentityMapper, AppendSpace, IdentityPretokeniser, Preprocessor
 from tktkt.paths import TkTkTPaths
 from tktkt.util.iterables import fst

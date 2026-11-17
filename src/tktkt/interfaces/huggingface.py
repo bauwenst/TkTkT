@@ -2,7 +2,7 @@
 Interface for tokenisers that want to be compatible with the HuggingFace suite.
 
 Indeed, this has nothing to do with having a tokeniser that runs on HuggingFace internally, because that would be just
-another member of tktkt.models. Rather, this is about needs to be implemented in order to become a HuggingFace tokeniser.
+another member of tktkt.tokenisers. Rather, this is about needs to be implemented in order to become a HuggingFace tokeniser.
 """
 from typing import Optional, Mapping, Iterable, Callable
 from abc import ABC, abstractmethod

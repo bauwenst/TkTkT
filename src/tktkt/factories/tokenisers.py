@@ -7,25 +7,25 @@ Generally, a factory should take three arguments:
     2. Artifacts, for everything that happens during tokenisation;
     3. Specials, for everything that happens after tokenisation.
 """
-from ..interfaces import TokeniserFactory, Artifacts
+from ..interfaces import Artifacts
 from ..interfaces.artifactories import T
 from ..interfaces.identifiers import WithSpecials, SpecialsExtended, NoSpecials
-from ..models.predictive.viterbi.instances import *
-from ..models.predictive.viterbi.objectives_guided import \
+from ..tokenisers.predictive.viterbi.instances import *
+from ..tokenisers.predictive.viterbi.objectives_guided import \
     _ScoreGeneratorUsingCharacterClassifier, _ScoreGeneratorUsingCharacterClassifierForTransform, \
     ProbabilityTransform, MultiplicativelyBalancedProbabilityTransform
-from ..models.bpe.vocabularisation import BPEArtifacts
-from ..models.bpe.base import ClassicBPE
-from ..models.bpe.knockout import BPEKnockout, ReBPE
-from ..models.bpe.guided import GuidedBPEDropout
-from ..models.huggingface.bpe import HuggingFaceBPETokeniser
-from ..models.kudopiece.vocabularisation import KudoPieceArtifacts
-from ..models.kudopiece.segmentation import KudoPieceTokeniser
-from ..models.random.grampa import GRaMPa, PowerNormalisation
-from ..models.ngram.alphabet import UnicodeTokeniser
+from ..tokenisers.bpe.vanilla import ClassicBPE
+from ..tokenisers.bpe.knockout import BPEKnockout, ReBPE
+from ..tokenisers.bpe.guided import GuidedBPEDropout
+from ..tokenisers.huggingface.bpe import HuggingFaceBPETokeniser
+from ..tokenisers.kudopiece.sp import KudoPieceTokeniser
+from ..tokenisers.random.grampa import GRaMPa, PowerNormalisation
+from ..tokenisers.ngram.character import UnicodeTokeniser
+from ..vocabularisers.bpe.vanilla import BPEArtifacts
+from ..vocabularisers.kudopiece.sp import KudoPieceArtifacts
 from ..wrappers.multiplexing import StochasticTokeniserSwitch, MultiplexedPreprocessor
 from .preprocessors import *
-from ..preparation.boundaries import detectBoundaryMarkerFromVocabulary
+from ..preprocessors.boundaries import detectBoundaryMarkerFromVocabulary
 from .artifacts import *
 from .artifacts import getEnglishCANINE
 
@@ -86,7 +86,7 @@ class Factory_BPE_Pythonic(TokeniserFactory[ClassicBPE[WithSpecials]]):
 
 # NOTE: I'm considering removing these altogether because the signatures are almost identical to those of the constructors,
 #       but two things are holding me back:
-#   1. There may be users who want to have one single import for all functionality in tktkt, i.e. from tktkt.factories.tokenisers import *, rather than having to go look for them in e.g. tktkt.models.bpe.knockout.
+#   1. There may be users who want to have one single import for all functionality in tktkt, i.e. from tktkt.factories.tokenisers import *, rather than having to go look for them.
 #   2. Factories also abstract over Artifacts and this is useful for idiots who can't use an interface.
 class Factory_BPEKnockout(TokeniserFactory[BPEKnockout[WithSpecials]]):
     def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS,

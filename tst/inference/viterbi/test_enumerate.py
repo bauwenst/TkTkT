@@ -1,4 +1,4 @@
-from tktkt.models.random.generationbased import generateSegmentationIndices_fixedSpace
+from tktkt.tokenisers.random.legacy.generationbased import generateSegmentationIndices_fixedSpace
 from tktkt.util.strings import indicesToTokens
 
 from tktkt.factories.artifacts import BPE32ki_SlimPajama3M

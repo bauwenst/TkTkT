@@ -1,4 +1,4 @@
-from tktkt.models.ngram.base import *
+from tktkt.tokenisers.ngram.base import *
 from tktkt.interfaces.tokenisers import prepare_tokenise_decode
 
 

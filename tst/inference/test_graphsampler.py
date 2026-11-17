@@ -1,4 +1,4 @@
-from tktkt.models.random.graph import ForwardGraphSampler, SegmentationGraph, BackwardGraphSampler
+from tktkt.tokenisers.random.graph import ForwardGraphSampler, SegmentationGraph, BackwardGraphSampler
 
 
 def test_forward():

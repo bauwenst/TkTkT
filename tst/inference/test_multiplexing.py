@@ -7,8 +7,8 @@ def test_sharedVocabulary():
 
     from tktkt.factories.preprocessors import IdentityPreprocessor
     from tktkt.wrappers.multiplexing import StochasticTokeniserMultiplexer_SameDomains, MultiplexedPreprocessor
-    from tktkt.models.huggingface.wrapper import HuggingFaceTokeniser
-    from tktkt.models.greedy.directional import L2R_Greedy
+    from tktkt.tokenisers.huggingface.general import HuggingFaceTokeniser
+    from tktkt.tokenisers.greedy.directional import L2R_Greedy
 
     core = AutoTokenizer.from_pretrained("roberta-base")
 
@@ -32,7 +32,7 @@ def test_differentVocabulary():
     can be multiplexed by offsetting the IDs of the second, losslessly.
     """
     from tktkt.wrappers.multiplexing import StochasticTokeniserMultiplexer_DifferentDomains, MultiplexedPreprocessor
-    from tktkt.models.word.segmentation import IdentityTokeniserWithVocab
+    from tktkt.tokenisers.trivial.identity import IdentityTokeniserWithVocab
     from tktkt.factories.preprocessors import TraditionalPreprocessor, IdentityPreprocessor
     from tktkt.interfaces.identifiers import Vocab, NoSpecials
 

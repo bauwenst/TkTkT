@@ -4,12 +4,12 @@ from transformers import RobertaTokenizer
 robbert_tokenizer = RobertaTokenizer.from_pretrained("pdelobelle/robbert-v2-dutch-base")
 
 from tktkt.interfaces.preprocessors import Preprocessor
-from tktkt.preparation.splitters import *
-from tktkt.preparation.mappers import *
-from tktkt.preparation.huggingface import HuggingFacePretokeniser
+from tktkt.preprocessors.splitters import *
+from tktkt.preprocessors.mappers import *
+from tktkt.preprocessors.huggingface import HuggingFacePretokeniser
 from tktkt.factories.preprocessors import RobertaPreprocessor, RobertaSpaceMarker, SennrichSpaceMarker, \
     IsolatedSpaceMarker, ModernEnglishPreprocessor
-from tktkt.models.huggingface.wrapper import HuggingFaceTokeniser
+from tktkt.tokenisers.huggingface.general import HuggingFaceTokeniser
 
 
 def robbertsucks():
@@ -19,7 +19,7 @@ def robbertsucks():
 
     print(robbert_tokenizer.tokenize("this has     many     spaces"))
 
-    from tktkt.preparation.mappers import PseudoByteMapping
+    from tktkt.preprocessors.mappers import PseudoByteMapping
     mapping = PseudoByteMapping()
     print(list(map(mapping.BYTE_TO_PSEUDO.get, mapping.SPACING_BYTES)))
 

@@ -1,4 +1,4 @@
-from tktkt.models.compressive.lzw import LzwVocabulariser
+from tktkt.vocabularisers.compressive.lzw import LzwVocabulariser
 from tktkt.factories.preprocessors import ModernEnglishPreprocessor, KudoSpaceMarker
 
 

@@ -1,7 +1,7 @@
 from tst.preamble import *
 
 from tktkt.factories.preprocessors import *
-from tktkt.models.linguistic.hece import Hece
+from tktkt.tokenisers.linguistic.hece import Hece
 
 
 tk = Hece(preprocessor=Preprocessor(

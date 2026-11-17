@@ -1,7 +1,7 @@
 """
 Abstract classes to do with the observable-observer framework.
-You should import from this file only when you are developing new observers/observables, otherwise you probably need
-the tktkt.evaluation.observing submodule.
+You should import from this file ONLY when you are developing new observers/observables, otherwise you probably need
+the tktkt.evaluators.observing submodule.
 """
 from abc import ABC, abstractmethod
 from typing import TypeVar, Generic, Iterator, Any, Callable

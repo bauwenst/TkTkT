@@ -8,7 +8,7 @@ from typing_extensions import Self
 from collections import Counter
 from pathlib import Path
 
-from tktkt.util.strings import prefixIfNotEmpty, suffixIfNotEmpty, circumfixIfNotEmpty, interfixIfNotEmpty
+from ..util.strings import prefixIfNotEmpty, suffixIfNotEmpty, circumfixIfNotEmpty, interfixIfNotEmpty
 
 K = TypeVar("K")
 V = TypeVar("V")

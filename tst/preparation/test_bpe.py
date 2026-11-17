@@ -1,5 +1,5 @@
 from tktkt.factories.artifacts import BPE32ki_SlimPajama3M
-from tktkt.models.bpe.base import ClassicBPE
+from tktkt.tokenisers.bpe.vanilla import ClassicBPE
 
 
 def test_preprocessAlreadySegmented():

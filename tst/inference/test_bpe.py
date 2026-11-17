@@ -2,9 +2,10 @@ from transformers import AutoTokenizer
 
 from tktkt.factories.tokenisers import Factory_BPE_Pythonic
 from tktkt.factories.artifacts import BPE50k_RobertaBase
-from tktkt.models.bpe.guided import GuidedBPEDropout, ConstantCharacterClassifier
-from tktkt.models.bpe.ensure import EnsuredBPE
-from tktkt.models.bpe.shuffle import ShuffledBPE
+from tktkt.tokenisers.bpe.vanilla import ClassicBPE
+from tktkt.tokenisers.bpe.guided import GuidedBPEDropout, ConstantCharacterClassifier
+from tktkt.tokenisers.bpe.ensure import EnsuredBPE
+from tktkt.tokenisers.bpe.shuffle import ShuffledBPE
 from tktkt.util.printing import lprint
 
 from modest.languages.english import English_Celex

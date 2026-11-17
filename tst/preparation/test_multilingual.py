@@ -4,7 +4,7 @@ Tests for the language-specific preprocessors.
 
 
 def tst_japaneseSplitter():
-    from tktkt.preparation.splitters import IntoJapaneseWords
+    from tktkt.preprocessors.splitters import IntoJapaneseWords
 
     pretokeniser = IntoJapaneseWords()
     # Examples from the Fugashi documentation.
@@ -13,7 +13,7 @@ def tst_japaneseSplitter():
 
 
 def tst_thaiSplitter():
-    from tktkt.preparation.splitters import IntoThaiWords
+    from tktkt.preprocessors.splitters import IntoThaiWords
 
     pretokeniser = IntoThaiWords()
     # Example taken from https://www.bananathaischool.com/blog/sentences-in-thai-class/

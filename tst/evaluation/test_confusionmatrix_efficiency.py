@@ -1,7 +1,7 @@
 import re
 
 from tktkt.util.timing import timeit
-from tktkt.evaluation.morphological import compareSplits_cursors
+from tktkt.evaluators.morphological import compareSplits_cursors
 
 
 def compareSplits_tokenLengths(candidate: str, reference: str):

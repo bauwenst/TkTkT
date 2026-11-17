@@ -1,4 +1,4 @@
-from tktkt.evaluation.fertility import *
+from tktkt.evaluators.fertility import *
 from tktkt.util.printing import dprint
 from tktkt.factories.tokenisers import Factory_BPE, Factory_KudoPiece
 

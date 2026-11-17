@@ -1,7 +1,7 @@
 from typing import Optional, Iterator
 from abc import abstractmethod, ABC
 
-from ..preparation.boundaries import BoundaryMarker
+from ..preprocessors.boundaries import BoundaryMarker
 from ..util.iterables import deduplicate
 from ..util.strings import indent
 
@@ -160,8 +160,8 @@ class Preprocessor(_PreprocessorComponentSequence):
     """
 
     def __init__(self, uninvertible_mapping: TextMapper=None, invertible_mapping: InvertibleTextMapper=None, splitter: Pretokeniser=None):
-        from ..preparation.mappers import IdentityMapper  # Import here to prevent circular import when importing from .mappers or .splitters.
-        from ..preparation.splitters import IdentityPretokeniser
+        from ..preprocessors.mappers import IdentityMapper  # Import here to prevent circular import when importing from .mappers or .splitters.
+        from ..preprocessors.splitters import IdentityPretokeniser
 
         self.irreversible: TextMapper         = uninvertible_mapping or IdentityMapper()
         self.reversible: InvertibleTextMapper = invertible_mapping   or IdentityMapper()

@@ -1,5 +1,4 @@
-from tst.preamble import *
-from tktkt.models.kudopiece.vocabularisation import *
+from tktkt.vocabularisers.kudopiece.sp import *
 from tktkt.factories.preprocessors import ModernEnglishPreprocessor_SentencePieceCompatible
 
 

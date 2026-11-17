@@ -1,6 +1,6 @@
 from typing import Optional
 
-from tktkt.models.predictive.viterbi import *
+from tktkt.tokenisers.predictive.viterbi import *
 from tktkt.factories.preprocessors import RobertaPreprocessor, IdentityPreprocessor
 from tktkt.factories.tokenisers import Factory_BoMMaSum
 from tktkt.factories.artifacts import BPE32ki_SlimPajama3M

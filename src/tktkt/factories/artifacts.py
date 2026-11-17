@@ -22,11 +22,10 @@ from bpe_knockout.model.auto import AutoMerges
 
 from .specials import BertSpecials, RobertaSpecials
 from ..interfaces import Vocab
-from ..interfaces.identifiers import AutoVocab, NoSpecials, WithSpecials, AutoVocabSpecs, UnidentifiedVocab
-from ..models.bpe.vocabularisation import BPEArtifacts, CacheableBPEArtifacts
-from ..models.predictive.viterbi.objectives_guided import HuggingFaceForBinaryCharacterClassification
-from ..models.kudopiece.vocabularisation import KudoPieceArtifacts
-from ..util.trie import PrefixTrie, SuffixTrie
+from ..interfaces.identifiers import AutoVocab, WithSpecials, AutoVocabSpecs, UnidentifiedVocab
+from ..tokenisers.predictive.viterbi.objectives_guided import HuggingFaceForBinaryCharacterClassification
+from ..vocabularisers.bpe.vanilla import BPEArtifacts, CacheableBPEArtifacts
+from ..vocabularisers.kudopiece.sp import KudoPieceArtifacts
 from ..util.iterables import fst
 from ..paths import relativeToCwd, TkTkTPaths
 from .preprocessors import *

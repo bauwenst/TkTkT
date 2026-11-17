@@ -3,8 +3,8 @@ Tests punctuation pretokenisation to support Text2PhonemeSequence (T2PS, pronoun
 """
 from tst.preamble import *
 
-from tktkt.preparation.splitters import *
-from tktkt.preparation.mappers import *
+from tktkt.preprocessors.splitters import *
+from tktkt.preprocessors.mappers import *
 
 phoneme_pretokeniser = PretokeniserSequence([
     OnWhitespace(),
