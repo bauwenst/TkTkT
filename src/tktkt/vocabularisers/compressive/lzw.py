@@ -5,8 +5,6 @@ and first implemented in
     https://github.com/zouharvi/tokenization-principle
 I've reimplemented the LZW vocabulariser to support TkTkT's preprocessors and corpora, and also made stuff faster and correcter.
 """
-from ...interfaces import Artifacts
-from ...interfaces.artifactories import CacheableArtifactsWithVocabulary
 from ...interfaces.vocabularisers import *
 from ...interfaces.tokenisers import Tokeniser, Preprocessor
 from ...util.printing import wprint

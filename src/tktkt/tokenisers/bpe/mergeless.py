@@ -7,9 +7,9 @@ from ...interfaces.tokenisers import *
 from ...wrappers.multiplexing import SuccessionalTokeniser
 
 
-class MergelessBPE(TokeniserWithVocabulary[WithSpecials], SuccessionalTokeniser):
+class MergelessBPE(TokeniserWithVocabulary, SuccessionalTokeniser):
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials]):
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab):
         super().__init__(preprocessor=preprocessor, vocab=vocab)
         self._boundary = preprocessor.getBoundaryMarker()
 

@@ -18,4 +18,4 @@ def makeTokeniser():
 
 if __name__ == "__main__":
     tk = makeTokeniser()
-    print(tk.prepareAndTokenise(" flatscreentelevisie"))
+    print(tk.tokeniseWithPreprocessing(" flatscreentelevisie"))

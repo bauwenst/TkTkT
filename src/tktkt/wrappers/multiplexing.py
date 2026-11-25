@@ -54,7 +54,7 @@ class TokeniserMultiplexer(Tokeniser):
         subtokeniser = self.subtokenisers[self.select(pretoken)]
         # print(f"\tPretoken <{pretoken}> will be tokenised by {subtokeniser.getName()}")
         if self._use_specific_preprocessors:
-            return subtokeniser.prepareAndTokenise(pretoken)
+            return subtokeniser.tokeniseWithPreprocessing(pretoken)
         else:
             return subtokeniser.tokenise(pretoken)
 
@@ -128,7 +128,7 @@ class TokeniserMultiplexer_DifferentDomains(TokeniserMultiplexer, TokeniserWithV
         idx = self.select(pretoken)
         subtokeniser = self.subtokenisers[idx]
         if self._use_specific_preprocessors:
-            tokens = subtokeniser.prepareAndTokenise(pretoken)
+            tokens = subtokeniser.tokeniseWithPreprocessing(pretoken)
         else:
             tokens = subtokeniser.tokenise(pretoken)
         return [f"{idx}_{token}" for token in tokens]  # The only way to know which token was produced by which tokeniser is to modify the tokens, since conversion from string to integer is done long after many subtokenisers have been applied to all input in the batch.
@@ -220,7 +220,7 @@ class PeriodicTokeniserMultiplexer(TokeniserMultiplexer):
 
 class CompressiveTokeniserMultiplexer(TokeniserMultiplexer):  # Based on the idea put forth in https://huggingface.co/Parallia/Fairly-Multilingual-ModernBERT-Embed-BE
     def select(self, pretoken: str) -> int:
-        return min(range(len(self.subtokenisers)), key=lambda i: len(self.subtokenisers[i].prepareAndTokenise(pretoken)))
+        return min(range(len(self.subtokenisers)), key=lambda i: len(self.subtokenisers[i].tokeniseWithPreprocessing(pretoken)))
 
 
 class StochasticTokeniserMultiplexer(TokeniserMultiplexer):
@@ -328,7 +328,7 @@ class TokeniserSequence(Tokeniser):
         self._tail = tail
 
     def tokenise(self, pretoken: str) -> Tokens:
-        tokens = self._head.prepareAndTokenise(pretoken)
+        tokens = self._head.tokeniseWithPreprocessing(pretoken)
         for t in self._tail:
             tokens = t._finalTokens(tokens)
         return tokens

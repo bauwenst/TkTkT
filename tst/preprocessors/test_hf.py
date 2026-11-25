@@ -42,15 +42,15 @@ def tst_equivalence_wrappedPreprocessor():
     print()
 
     print("Original full:", tk.tokenize(s))
-    print("TkTkT full:   ", wrapped_tk.prepareAndTokenise(s))
+    print("TkTkT full:   ", wrapped_tk.tokeniseWithPreprocessing(s))
     print()
 
     print("Original undo:", tk.convert_tokens_to_string(tk.tokenize(s)))
-    print("TkTkT undo:   ", wrapped_tk.preprocessor.undo(wrapped_tk.prepareAndTokenise(s)))
+    print("TkTkT undo:   ", wrapped_tk.preprocessor.undo(wrapped_tk.tokeniseWithPreprocessing(s)))
     print()
 
     print("Original undo_per_token:", [tk.backend_tokenizer.decoder.decode([t]) for t in tk.tokenize(s)])  # The ULM decoder is probably something like "".join(tokens).replace("_", " ").strip(), which means that spaces are only protected when they appear in tokens that are surrounded by other tokens.
-    print("TkTkT undo_per_token:   ", wrapped_tk.preprocessor.undo_per_token(wrapped_tk.prepareAndTokenise(s)))
+    print("TkTkT undo_per_token:   ", wrapped_tk.preprocessor.undo_per_token(wrapped_tk.tokeniseWithPreprocessing(s)))
     print()
 
     print("Original undo pairs:", [tk.backend_tokenizer.decoder.decode(pair) for pair in zip(tk.tokenize(s)[::2], tk.tokenize(s)[1::2])])

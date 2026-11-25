@@ -10,7 +10,7 @@ from ...interfaces.identifiers import AutoVocab, AutoVocabSpecs
 from ...factories.preprocessors import HuggingFacePreprocessorForWords, HuggingFacePreprocessor
 
 
-class HuggingFaceTokeniser(TokeniserWithVocabulary[WithSpecials]):
+class HuggingFaceTokeniser(TokeniserWithVocabulary):
     """
     Takes a HuggingFace tokeniser and splits it into its pretokeniser and core tokeniser.
     This way, the user can choose whether to apply the pretokeniser or not.
@@ -21,7 +21,7 @@ class HuggingFaceTokeniser(TokeniserWithVocabulary[WithSpecials]):
     small embeddings based on different hash functions and then those are concatenated together as if it was looked up).
     """
 
-    def __init__(self, wrapped_tokeniser: PreTrainedTokenizerFast, vocab_metadata: Union[Vocab[WithSpecials],AutoVocabSpecs[WithSpecials]], for_single_words: bool=False):
+    def __init__(self, wrapped_tokeniser: PreTrainedTokenizerFast, vocab_metadata: Union[Vocab,AutoVocabSpecs], for_single_words: bool=False):
         if not for_single_words:  # Copy whatever pretokeniser hangs onto the wrapped model.
             preprocessor = HuggingFacePreprocessor(wrapped_tokeniser)
         else:  # Do that, but add additional components that ensure that all input is interpreted as a word, regardless of spacing.

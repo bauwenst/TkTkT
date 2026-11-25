@@ -13,7 +13,7 @@ if __name__ == "__main__":
         tk = NgramTokeniser(n, m)
 
         print(n,m)
-        print(tk.prepareAndTokenise(sentence))
+        print(tk.tokeniseWithPreprocessing(sentence))
         print(prepare_tokenise_decode(sentence, tk, tk.preprocessor))
-        print(tk.preprocessor.undo(tk.prepareAndTokenise(sentence)))
+        print(tk.preprocessor.undo(tk.tokeniseWithPreprocessing(sentence)))
         print()

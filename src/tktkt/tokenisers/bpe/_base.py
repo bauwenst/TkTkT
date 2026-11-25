@@ -1,13 +1,12 @@
 from abc import abstractmethod
 from functools import lru_cache
 
-from bpe_knockout.model.tokeniser import BTE, MergeList  # This is for other files.
+from bpe_knockout.model.tokeniser import BTE, Vocab, MergeList  # This is for other files.
 
 from ...interfaces.tokenisers import Tokens
-from ...interfaces.identifiers import WithSpecials
 
 
-class _ByteTupleEncoding(BTE[WithSpecials]):
+class _ByteTupleEncoding(BTE):
     """
     Wrapper class around the bpe_knockout package's tokeniser, for easily adding methods.
     """
@@ -20,7 +19,7 @@ class _ByteTupleEncoding(BTE[WithSpecials]):
         pass
 
 
-class _NonDeterministicBPETokeniser(_ByteTupleEncoding[WithSpecials]):
+class _NonDeterministicBPETokeniser(_ByteTupleEncoding):
     """
     By default, the interface doesn't apply any caching to tokenisation. This supports non-determinism for e.g. BPE-dropout.
     """
@@ -28,7 +27,7 @@ class _NonDeterministicBPETokeniser(_ByteTupleEncoding[WithSpecials]):
         return False
 
 
-class _DeterministicBPETokeniser(_ByteTupleEncoding[WithSpecials]):
+class _DeterministicBPETokeniser(_ByteTupleEncoding):
     """
     Under the condition that the same string is always tokenised the same, you can add a cache on top of the tokeniser.
     """

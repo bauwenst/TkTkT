@@ -72,7 +72,7 @@ def visualiseCharsVersusTokensRelationships(
                 name = tokeniser.getName()
                 for _ in range(n_samples_per_word):
                     # Compute metrics
-                    tokens = tokeniser.prepareAndTokenise(raw_word)
+                    tokens = tokeniser.tokeniseWithPreprocessing(raw_word)
                     n_token_chars = sum(map(len, tokens))
 
                     n_chars = n_raw_chars if do_measure_original_word_length else n_token_chars
@@ -245,7 +245,7 @@ def visualiseSingleWordSegmentationDistribution(tokenisers: list[Tokeniser], wor
             split_heatmap = [0] * (n_chars - 1)
 
             for _ in streamProgress(range(samples)):
-                tokens = tokeniser.prepareAndTokenise(word)
+                tokens = tokeniser.tokeniseWithPreprocessing(word)
                 assert sum(map(len, tokens)) == n_chars  # Basically asserts that the tokeniser is non-degenerate.
 
                 # Easy histograms

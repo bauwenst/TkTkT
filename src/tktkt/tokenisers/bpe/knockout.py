@@ -11,9 +11,9 @@ __all__ = ["BPEKnockout", "ReBPE",
            "BPEKnockoutVocabulariser", "FullBPEKnockoutConfig"]
 
 
-class _KnockoutJIT(_DeterministicBPETokeniser[WithSpecials]):
+class _KnockoutJIT(_DeterministicBPETokeniser):
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials], merges: MergeList,
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab, merges: MergeList,
                  reference_segmentations: Optional[ModestDataset],
                  iterations: int, do_knockout: bool, do_reify: bool, backwards_compatible: bool=False):
         """
@@ -34,9 +34,9 @@ class _KnockoutJIT(_DeterministicBPETokeniser[WithSpecials]):
             super().__init__(preprocessor=preprocessor, vocab=bte.vocab, merges=bte.merge_graph.getRawMerges(), metadata=config)
 
 
-class BPEKnockout(_KnockoutJIT[WithSpecials]):
+class BPEKnockout(_KnockoutJIT):
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials], merges: MergeList,
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab, merges: MergeList,
                  reference_segmentations: Optional[ModestDataset]):
         super().__init__(
             preprocessor=preprocessor,
@@ -51,9 +51,9 @@ class BPEKnockout(_KnockoutJIT[WithSpecials]):
         )
 
 
-class ReBPE(_KnockoutJIT[WithSpecials]):
+class ReBPE(_KnockoutJIT):
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials], merges: MergeList,
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab, merges: MergeList,
                  reference_segmentations: Optional[ModestDataset],
                  iterations: int=100, backwards_compatible: bool=False):
         super().__init__(

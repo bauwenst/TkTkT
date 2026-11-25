@@ -18,7 +18,7 @@ __all__ = ["L2R_Greedy", "L2R_Lazy", "L2R_Xu",
            "L2R2L_Greedy", "L2R_R2L_Alternating"]
 
 
-class L2R_Greedy(TokeniserWithVocabulary[WithSpecials]):
+class L2R_Greedy(TokeniserWithVocabulary):
     """
     Note that you can write a left-to-right tokeniser in two ways:
         - Lempel-Ziv-style, where you select progressively larger subwords and stop the moment you encounter a subword
@@ -49,7 +49,7 @@ class L2R_Greedy(TokeniserWithVocabulary[WithSpecials]):
 MaxMatch = L2R_Greedy
 
 
-class L2R_Lazy(TokeniserWithVocabulary[WithSpecials]):
+class L2R_Lazy(TokeniserWithVocabulary):
     """
     "Lazy" like a lazy regex operator: matches as few characters as possible in order to have a match, i.e. find a string
     unknown to the vocabulary, at which point the token so far will be grouped.
@@ -81,7 +81,7 @@ class L2R_Lazy(TokeniserWithVocabulary[WithSpecials]):
         return tokens
 
 
-class R2L_Greedy(TokeniserWithVocabulary[WithSpecials]):
+class R2L_Greedy(TokeniserWithVocabulary):
 
     def tokenise(self, word: str) -> Tokens:
         tokens = []
@@ -100,7 +100,7 @@ class R2L_Greedy(TokeniserWithVocabulary[WithSpecials]):
         return tokens
 
 
-class R2L_Lazy(TokeniserWithVocabulary[WithSpecials]):
+class R2L_Lazy(TokeniserWithVocabulary):
 
     def tokenise(self, word: str) -> Tokens:
         tokens = []
@@ -122,9 +122,9 @@ class R2L_Lazy(TokeniserWithVocabulary[WithSpecials]):
         return tokens
 
 
-class L2R_R2L_Alternating(TokeniserWithVocabulary[WithSpecials]):
+class L2R_R2L_Alternating(TokeniserWithVocabulary):
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials],
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab,
                  start_left: bool=True):
         super().__init__(preprocessor=preprocessor, vocab=vocab)
         self._start_left = start_left
@@ -162,9 +162,9 @@ class L2R_R2L_Alternating(TokeniserWithVocabulary[WithSpecials]):
         return left_tokens + right_tokens
 
 
-class L2R2L_Greedy(TokeniserWithVocabulary[WithSpecials]):
+class L2R2L_Greedy(TokeniserWithVocabulary):
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials],
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab,
                  prefer_left: bool=True):
         super().__init__(preprocessor=preprocessor, vocab=vocab)
         self._prefer_left = prefer_left
@@ -214,7 +214,7 @@ class L2R2L_Greedy(TokeniserWithVocabulary[WithSpecials]):
         return left_tokens + right_tokens
 
 
-class L2R_Xu(TokeniserWithVocabulary[WithSpecials]):
+class L2R_Xu(TokeniserWithVocabulary):
     """
     Models the inference method described in the VOLT paper (Xu 2021). It might just be an incorrect description of
     BPE, but it's worth actually attempting this weird algorithm:

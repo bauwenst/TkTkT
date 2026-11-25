@@ -21,7 +21,7 @@ def test_classicbpe():
     for obj in English_Celex().generate():
         word = obj.word
         tokens1 = roberta_hf.tokenize(word)
-        tokens2 = roberta_tktkt.prepareAndTokenise(word)
+        tokens2 = roberta_tktkt.tokeniseWithPreprocessing(word)
         assert tokens1 == tokens2, f"{word} becomes {tokens1} versus {tokens2}"
 
 
@@ -38,8 +38,8 @@ def test_guidedbpe():
 
     for obj in English_Celex().generate():
         word = obj.word
-        tokens1 = base.prepareAndTokenise(word)
-        tokens2 = guided_bpe.prepareAndTokenise(word)
+        tokens1 = base.tokeniseWithPreprocessing(word)
+        tokens2 = guided_bpe.tokeniseWithPreprocessing(word)
         assert tokens1 == tokens2, f"{word} becomes {tokens1} versus {tokens2}"
 
 
@@ -48,7 +48,7 @@ def test_ensuredbpe():
 
     classic_bpe: ClassicBPE = EnsuredBPE.fromHuggingFace(AutoTokenizer.from_pretrained("roberta-base"))
     print("Original vocab:", len(classic_bpe.vocab))
-    print("Original tokenisation:", classic_bpe.prepareAndTokenise(word))
+    print("Original tokenisation:", classic_bpe.tokeniseWithPreprocessing(word))
     print("Original last 7:")
     lprint(classic_bpe.merge_graph.merges[-7:], indent=1)
 
@@ -65,7 +65,7 @@ def test_ensuredbpe():
         do_binary_merges=True
     )
     print("New vocab:", len(ensured_bpe.vocab))
-    print("New tokenisation:", ensured_bpe.prepareAndTokenise(word))
+    print("New tokenisation:", ensured_bpe.tokeniseWithPreprocessing(word))
     print("New last 7:")
     lprint(ensured_bpe.merge_graph.merges[-7:], indent=1)
 
@@ -76,7 +76,7 @@ def test_shuffledbpe():
     classic: ClassicBPE = ShuffledBPE.fromHuggingFace(AutoTokenizer.from_pretrained("roberta-base"))
     print("Old |V|:", len(classic.vocab))
     print("Old |M|:", len(classic.merge_graph.merges))
-    print(classic.prepareAndTokenise(example))
+    print(classic.tokeniseWithPreprocessing(example))
     print()
 
     shuffled = ShuffledBPE(
@@ -89,7 +89,7 @@ def test_shuffledbpe():
     )
     print("New |V|:", len(shuffled.vocab))
     print("New |M|:", len(shuffled.merge_graph.merges))
-    print(shuffled.prepareAndTokenise(example))
+    print(shuffled.tokeniseWithPreprocessing(example))
 
     print("Old disabled:", len(classic.getDisabledTypes()))
     print("New disabled:", len(shuffled.getDisabledTypes()))

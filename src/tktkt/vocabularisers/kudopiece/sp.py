@@ -5,14 +5,14 @@ and at least he has documentation that exists.
 """
 from abc import abstractmethod
 from pathlib import Path
-from typing import Iterable, Self
+from typing import Iterable
+from typing_extensions import Self
 from dataclasses import dataclass
 
 import json
 import shutil
 from modest.formats.tsv import iterateTsv
 
-from ...interfaces import Artifacts, CacheableArtifacts
 from ...preprocessors.boundaries import BoundaryMarkerLocation
 from ...interfaces.vocabularisers import *
 from ...util.iterables import streamPrint, streamProgress, T, fst

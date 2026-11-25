@@ -60,7 +60,7 @@ class ExactMatches(ComparisonMetric[tuple[float,int,int]]):
         self._n_total = 0
 
     def _add(self, global_pretoken: str, tk1: Tokeniser, tk2: Tokeniser):
-        self._n_matches += tk1.prepareAndTokenise(global_pretoken) == tk2.prepareAndTokenise(global_pretoken)
+        self._n_matches += tk1.tokeniseWithPreprocessing(global_pretoken) == tk2.tokeniseWithPreprocessing(global_pretoken)
         self._n_total   += 1
 
     def _compute(self) -> R:
@@ -76,7 +76,7 @@ class TokenJaccard(ComparisonMetric[tuple[float, float]]):
         self._stats = MicroMacro()
 
     def _add(self, global_pretoken: str, tk1: Tokeniser, tk2: Tokeniser):
-        _, num, den = jaccard(tk1.prepareAndTokenise(global_pretoken), tk2.prepareAndTokenise(global_pretoken))
+        _, num, den = jaccard(tk1.tokeniseWithPreprocessing(global_pretoken), tk2.tokeniseWithPreprocessing(global_pretoken))
         self._stats.add(num, den)
 
     def _compute(self):
@@ -124,8 +124,8 @@ class MultiplicityRatio(ComparisonMetric[tuple[float, float, float, float]]):
         self._stats_2_vs_1 = MicroMacro()
 
     def _add(self, global_pretoken: str, tk1: Tokeniser, tk2: Tokeniser):
-        m1 = len(tk1.prepareAndTokenise(global_pretoken))
-        m2 = len(tk2.prepareAndTokenise(global_pretoken))
+        m1 = len(tk1.tokeniseWithPreprocessing(global_pretoken))
+        m2 = len(tk2.tokeniseWithPreprocessing(global_pretoken))
         if m1 == 0 or m2 == 0:
             case = ("1" if m1 == 0 else "") + (" and " if m1 == 0 and m2 == 0 else "") + ("2" if m2 == 0 else "")
             warn(f"Tokeniser {case} produced no tokens for pretoken '{global_pretoken}'. Skipping it.")

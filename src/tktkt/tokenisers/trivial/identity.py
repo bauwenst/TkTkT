@@ -10,7 +10,7 @@ PreprocessorAsTokeniser = IdentityTokeniser
 WordTokeniser           = IdentityTokeniser
 
 
-class IdentityTokeniserWithVocab(TokeniserWithVocabulary[WithSpecials]):
+class IdentityTokeniserWithVocab(TokeniserWithVocabulary):
     """Like the IdentityTokeniser, except if a pretoken is not in a given vocabulary, then it is mapped to UNK."""
     def __init__(self, preprocessor: Preprocessor, vocab: Vocab):
         super().__init__(preprocessor=preprocessor, vocab=vocab)

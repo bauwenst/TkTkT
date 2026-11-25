@@ -7,9 +7,9 @@ from ...util.iterables import sunion
 __all__ = ["PickyBPEVocabulariser", "PickyBPE", "PickyBPEArtifacts"]
 
 
-class PickyBPE(TokeniserWithVocabulary[WithSpecials]):
+class PickyBPE(TokeniserWithVocabulary):
 
-    def __init__(self, preprocessor: Preprocessor, present_vocab: Vocab[WithSpecials], events: list[Event]):
+    def __init__(self, preprocessor: Preprocessor, present_vocab: Vocab, events: list[Event]):
         super().__init__(preprocessor=preprocessor, vocab=present_vocab)
 
         # Convert to more complex internal data structures.

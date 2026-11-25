@@ -2,9 +2,9 @@ from ...interfaces.tokenisers import *
 from ...vocabularisers.sage.sage import SageVocabulariser
 
 
-class SageTokeniser(TokeniserWithVocabulary[WithSpecials]):
+class SageTokeniser(TokeniserWithVocabulary):
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials]):
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab):
         super().__init__(preprocessor=preprocessor, vocab=vocab)
 
         from sage.tokeniser import SageTokenizer

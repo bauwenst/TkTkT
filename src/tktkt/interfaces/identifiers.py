@@ -12,24 +12,10 @@ from ..util.iterables import areContiguous, fst, areUnique, arePositive, snd
 from ..util.dicts import getattr_recursive, setattr_recursive, intersect_dicts
 from ..util.exceptions import EmptyTokenError, DuplicateTokenError
 from ..util.strings import shash
+from ..util.metaclasses import ProhibitDeclaringConstructor
 
 
-class _ProhibitDeclaringConstructor(type):
-    def __init__(cls, name, bases, namespace):
-        super().__init__(name, bases, namespace)
-        if namespace.get("__init__", None) is not None:  # namespace is basically what is written in code, but as a dictionary.
-            raise AssertionError("Specials should have no __init__ constructor. They should be constructed through the @dataclass decorator.")
-
-
-class _ProhibitSubclassing(type):
-    def __init__(cls, name, bases, namespace):
-        super().__init__(name, bases, namespace)
-        for base in bases:
-            if isinstance(base, _ProhibitSubclassing):
-                raise TypeError(f"Illegal subclass '{name}' of parent class '{bases[0].__name__}'.")
-
-
-class Specials(metaclass=_ProhibitDeclaringConstructor):  # This metaclass prevents the user from writing 'def __init__(self)' which means they are more or less forced to use a dataclass.
+class Specials(metaclass=ProhibitDeclaringConstructor):  # This metaclass prevents the user from writing 'def __init__(self)' which means they are more or less forced to use a dataclass.
     """
     A possibly nested dataclass where each field stores the identifiers for a "special", i.e. an embedding in a
     language model that can only be added by the backend for control purposes, not through user input.
@@ -144,7 +130,7 @@ class Specials(metaclass=_ProhibitDeclaringConstructor):  # This metaclass preve
 
 
 @dataclass
-class NoSpecials(Specials):
+class NoSpecials(Specials):  # Lives here (tktkt.interfaces) rather than with the rest of the Specials (tktkt.factories) because Artifacts.getVocabulary() needs it for its default argument.
     pass
 
 
@@ -152,16 +138,7 @@ class NoSpecials(Specials):
 
 
 UnidentifiedVocab = Iterable[str]  # Vocabulary without identifiers, but in some order.
-WithSpecials = TypeVar("WithSpecials", bound=Specials)  # There is a bug where this TypeVar pretends to BE its bound rather than USE its bound. You can still get type completion for .specials, but you should manually annotate the vocab as "v: Vocab[YourSpecialsType]"... https://youtrack.jetbrains.com/issue/PY-49816/Type-inference-fails-when-using-bound-typevar-inference-through-TypeT
-
-
-# SpecialsExtended: TypeAlias = tuple[WithSpecials, Optional[int]]
-
-@dataclass
-class SpecialsExtended(Generic[WithSpecials], metaclass=_ProhibitSubclassing):  # FIXME: Currently, because generic type parameters aren't inferred from constructor arguments, this class does not transmit its type information. If this is not fixed somewhere in 2026, we shall revert to the tuple definition above, which does work.
-    """Purely for bundling Specials with an UNK. This should NOT be used to define a new class of Specials."""
-    specials: WithSpecials
-    unk: Optional[int] = 0
+WithSpecials = TypeVar("WithSpecials", bound=Specials)
 
 
 class Vocab(dict[str, int], Generic[WithSpecials]):
@@ -184,7 +161,7 @@ class Vocab(dict[str, int], Generic[WithSpecials]):
     #         but the problem with this is that it encourages inheritance from SpecialsWithUNK
     #         rather than Specials which again encourages people to write unreusable sets of Specials.
 
-    def __init__(self, ordered_types: UnidentifiedVocab, specials: WithSpecials, unk_id: Optional[int]=0):
+    def __init__(self, ordered_types: UnidentifiedVocab, specials: WithSpecials, unk: Optional[int]=0):  # Note: There is a type-checking bug where __init__ does not allow the class to infer the type of WithSpecials. This is not an issue for any other function f(specials: WithSpecials) -> Vocab[WithSpecials]. If you really want type completion for .specials, you can still manually annotate the vocab as "v: Vocab[YourSpecialsType]". https://youtrack.jetbrains.com/issue/PY-49816/Type-inference-fails-when-using-bound-typevar-inference-through-TypeT
         """
         A vocabulary with separate subword types and specials.
 
@@ -196,27 +173,27 @@ class Vocab(dict[str, int], Generic[WithSpecials]):
                          (which go in front of the rest of the vocabulary) and all -1 specials (which go after the rest
                          of the vocabulary), in order of appearance of their fields in the Specials object.
                          Otherwise, the IDs are used as-is.
-        :param unk_id: the ID of the unknown type. Must be 0 in the case of relative identifiers.
-                       Can be None, e.g. in tokenisers with byte-based preprocessors.
+        :param unk: the ID of the unknown type. Must be 0 in the case of relative identifiers.
+                    Can be None, e.g. in tokenisers with byte-based preprocessors.
         """
         # Initialise dictionary
         super().__init__()
 
         # Initialise fields on top of dictionary
-        self.UNK                     = unk_id
+        self.UNK: int                = unk
         self.specials: WithSpecials  = None
         self.inverse: dict[int, str] = None
-        self.__constructor_arguments: tuple[WithSpecials, int] = (deepcopy(specials), unk_id)
-        self.__next_id         = -1
+        self.__constructor_arguments: tuple[WithSpecials, int] = (deepcopy(specials), unk)
+        self.__next_id               = -1
 
         # Figure out if the user wanted absolutely or relatively specified specials.
         special_ids = list(specials)
         if areNotAbsoluteSpecials(specials):  # Negatives and/or duplicates only appear in the relative case.
             self._fromRelativeSpecials(ordered_types, specials)  # Has its own assertions, like how UNK == 0.
         else:  # There are no duplicates and no negatives. This is always interpreted as absolute format.
-            if unk_id is None:
+            if unk is None:
                 warnings.warn("UNK identifier was omitted on purpose. Beware that unless the preprocessor has a universal alphabet, this will cause errors when tokenising unexpected input strings.")
-            if len(special_ids) == 1 and unk_id != 0:  # Something that looks like [1, 2] is clearly absolute. Yet, there is a very special case where there is one special and it is +1. If the UNK is 0, it doesn't matter whether relative or absolute is used (it has the same result). If the UNK is not 0, it cannot be relative, but we warn the user that this may not be what they meant.
+            if len(special_ids) == 1 and unk != 0:  # Something that looks like [1, 2] is clearly absolute. Yet, there is a very special case where there is one special and it is +1. If the UNK is 0, it doesn't matter whether relative or absolute is used (it has the same result). If the UNK is not 0, it cannot be relative, but we warn the user that this may not be what they meant.
                 warnings.warn("Note: a single special ID of +1 was requested, with UNK != 0. This means that a random type will receive an ID of 0, and the special will have an ID of 1 (absolute interpretation).\\If the +1 meant 'at the start of the vocabulary' (relative interpretation), set it to 0 instead.")
             self._fromAbsoluteSpecials(ordered_types, specials)
 
@@ -343,7 +320,7 @@ class Vocab(dict[str, int], Generic[WithSpecials]):
 
         # Clears the internal dictionary, and re-initialise all other fields.
         self.clear()
-        self.__init__(types, specials=new_specials, unk_id=new_unk)
+        self.__init__(types, specials=new_specials, unk=new_unk)
 
     def add(self, type: str):
         if type in self:
@@ -368,7 +345,7 @@ ExistingSpecialStrings = dict[str, str]  # Mapping like "BOS" -> "<s>" to link S
 
 
 @dataclass
-class AutoVocabSpecs(Generic[WithSpecials]):
+class AutoVocabSpecs(Generic[WithSpecials]):  # This Generic doesn't actually work unless you explicitly annotate the variable you store the result in.
     specials_template: WithSpecials
     special_to_string: ExistingSpecialStrings
 
@@ -450,7 +427,7 @@ class AutoVocab:
         vocab = Vocab(
             ordered_types=sorted(unsafe_vocab.keys(), key=unsafe_vocab.get),
             specials=specials_template,
-            unk_id=unk_id
+            unk=unk_id
         )
 
         # As long as there were no gaps in the given vocabulary, reassigning IDs to the sequence of types should result in the exact same identifiers.

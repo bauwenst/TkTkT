@@ -2,6 +2,11 @@ from dataclasses import dataclass
 
 from ..interfaces.identifiers import Specials, NoSpecials, AutoVocab, AutoVocabSpecs
 
+__all__ = ["NoSpecials", "BertSpecials", "RobertaSpecials", "GptSpecials", "LLamaSpecials", "LLamaSpecialsWithMask",
+           "PersonalIdentifiableInformationSpecials", "OLMoSpecials", "ModernBertSpecials", "ChatMLSpecials",
+           "QwenVLVisualSpecials", "Qwen2VLSpecials", "Qwen2VLVisualSpecials",
+           "AutoVocab", "AutoVocabSpecs"]
+
 
 @dataclass
 class BertSpecials(Specials):  # BERT actually has 994 [unusedXYZ] tokens, but I don't want to pollute this file with them. So if you really wanted to portray BERT accurately, you'd need an ExtendedBertSpecials or whatever.

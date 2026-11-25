@@ -7,12 +7,12 @@ from ._base import _DeterministicBPETokeniser, MergeList
 from ...interfaces.tokenisers import *
 
 
-class TruncatedBPE(_DeterministicBPETokeniser[WithSpecials]):
+class TruncatedBPE(_DeterministicBPETokeniser):
     """
     Limits BPE to an earlier part of training by truncating the merge list.
     """
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials], merges: MergeList, delta_vocab_size: int):
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab, merges: MergeList, delta_vocab_size: int):
         super().__init__(preprocessor=preprocessor, vocab=vocab, merges=merges)
         deleted_types = list(merge.childType() for merge in self.merge_graph.merges[-delta_vocab_size:])
         for typ in reversed(deleted_types):
@@ -20,13 +20,13 @@ class TruncatedBPE(_DeterministicBPETokeniser[WithSpecials]):
         self._syncWithGraph()  # Updates merge cache and settles vocabulary specials.
 
 
-class SubBPE(_DeterministicBPETokeniser[WithSpecials]):
+class SubBPE(_DeterministicBPETokeniser):
     """
     Rather than just truncating the merge list, this one deletes specific types and the cascade of all types that depend on them.
     Also works for algorithms like VOLT that start with an existing tokeniser's vocabulary and then select the most relevant types from it.
     """
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials], merges: MergeList,
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab, merges: MergeList,
                  whitelist: Optional[Iterable[str]]=None, blacklist: Optional[Iterable[str]]=None, invert_whitelist: bool=False):
         """
         :param whitelist: Types to KEEP AT LEAST, even if that means keeping extra ancestor types to be able to build them with BPE.

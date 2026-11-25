@@ -14,8 +14,8 @@ def compareDeprecatedUnguided():
                 " palmeiland", " aswoensdag", " operatiekwartier", " rekentijd"]
     for e in examples:
         print("RobBERT:", baseline.tokenize(e))
-        print("Viterbi_dep:", viterbi.prepareAndTokenise(e))
-        print("Viterbi_new:", viterbi2.prepareAndTokenise(e))
+        print("Viterbi_dep:", viterbi.tokeniseWithPreprocessing(e))
+        print("Viterbi_new:", viterbi2.tokeniseWithPreprocessing(e))
         print()
 
 
@@ -38,8 +38,8 @@ def compareDeprectatedProduct():
     for obj in English_Celex().generate():
         word = obj.word
 
-        tokens1 = tk1.prepareAndTokenise(word)
-        tokens2 = tk2.prepareAndTokenise(word)
+        tokens1 = tk1.tokeniseWithPreprocessing(word)
+        tokens2 = tk2.tokeniseWithPreprocessing(word)
 
         if tokens1 != tokens2:
             print(word)

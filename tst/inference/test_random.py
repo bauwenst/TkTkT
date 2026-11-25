@@ -84,7 +84,7 @@ def test_rejection_graph():
     from datasets import load_dataset
     corpus = load_dataset("allenai/c4", "en", streaming=True)["train"]
     for example in corpus:
-        print(t.prepareAndTokenise(example["text"]))
+        print(t.tokeniseWithPreprocessing(example["text"]))
 
 
 if __name__ == "__main__":

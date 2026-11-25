@@ -7,13 +7,6 @@ Generally, a factory should take three arguments:
     2. Artifacts, for everything that happens during tokenisation;
     3. Specials, for everything that happens after tokenisation.
 """
-from ..interfaces import Artifacts
-from ..interfaces.artifactories import T
-from ..interfaces.identifiers import WithSpecials, SpecialsExtended, NoSpecials
-from ..tokenisers.predictive.viterbi.instances import *
-from ..tokenisers.predictive.viterbi.objectives_guided import \
-    _ScoreGeneratorUsingCharacterClassifier, _ScoreGeneratorUsingCharacterClassifierForTransform, \
-    ProbabilityTransform, MultiplicativelyBalancedProbabilityTransform
 from ..tokenisers.bpe.vanilla import ClassicBPE
 from ..tokenisers.bpe.knockout import BPEKnockout, ReBPE
 from ..tokenisers.bpe.guided import GuidedBPEDropout
@@ -21,21 +14,46 @@ from ..tokenisers.huggingface.bpe import HuggingFaceBPETokeniser
 from ..tokenisers.kudopiece.sp import KudoPieceTokeniser
 from ..tokenisers.random.grampa import GRaMPa, PowerNormalisation
 from ..tokenisers.ngram.character import UnicodeTokeniser
-from ..vocabularisers.bpe.vanilla import BPEArtifacts
-from ..vocabularisers.kudopiece.sp import KudoPieceArtifacts
+from ..tokenisers.predictive.viterbi.instances import *
+from ..tokenisers.predictive.viterbi.objectives_guided import \
+    _ScoreGeneratorUsingCharacterClassifier, _ScoreGeneratorUsingCharacterClassifierForTransform, \
+    ProbabilityTransform, MultiplicativelyBalancedProbabilityTransform
 from ..wrappers.multiplexing import StochasticTokeniserSwitch, MultiplexedPreprocessor
+
 from .preprocessors import *
-from ..preprocessors.boundaries import detectBoundaryMarkerFromVocabulary
+from .specials import *
 from .artifacts import *
 from .artifacts import getEnglishCANINE
+from ..interfaces import Artifacts
+from ..vocabularisers.bpe.vanilla import BPEArtifacts
+from ..vocabularisers.kudopiece.sp import KudoPieceArtifacts
 
 from modest.interfaces.datasets import ModestDataset
+
 
 ########################################################################################################################
 
 
-DEFAULT_SPECIALS = SpecialsExtended(NoSpecials())
+from dataclasses import dataclass as _dataclass
+from ..interfaces.identifiers import Specials
+from ..util.metaclasses import ProhibitSubclassing as _ProhibitSubclassing
 
+@_dataclass
+class UnkedSpecials(metaclass=_ProhibitSubclassing):
+    """Purely for bundling Specials with an UNK. This should NOT be used to define a new class of Specials."""
+    specials: Specials  # Not a type variable because they don't work anyway.
+    unk: Optional[int] = 0
+
+    def splat(self) -> dict:
+        return {"specials": self.specials, "unk": self.unk}
+
+DEFAULT_SPECIALS = UnkedSpecials(NoSpecials())
+
+
+########################################################################################################################
+
+
+from ..interfaces.artifactories import T
 
 class PrebuiltFactory(TokeniserFactory[T]):
     """
@@ -50,8 +68,8 @@ class PrebuiltFactory(TokeniserFactory[T]):
         return self._tokeniser
 
 
-class Factory_BPE(TokeniserFactory[HuggingFaceBPETokeniser[WithSpecials]]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS, dropout: float=0.0):
+class Factory_BPE(TokeniserFactory[HuggingFaceBPETokeniser]):
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS, dropout: float=0.0):
         self._prep = preprocessor
         self._files = files
         self._specials = specials
@@ -61,7 +79,7 @@ class Factory_BPE(TokeniserFactory[HuggingFaceBPETokeniser[WithSpecials]]):
     def buildTokeniser(self):
         merges = [(t1,t2) for t1,t2 in self._files.getMerges()]  # We do this as an assertion; if any merge has more than two parts, unpacking into t1,t2 will error.
         return HuggingFaceBPETokeniser(
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             merges=merges,
             dropout=self._dropout,
             preprocessor=self._prep or self._files.preprocessorEffective()  # Effective preprocessor because we use HuggingFace inference, which does not do built-in preprocessing.
@@ -70,8 +88,8 @@ class Factory_BPE(TokeniserFactory[HuggingFaceBPETokeniser[WithSpecials]]):
         # return HuggingFaceTokeniser(wrapped_tokeniser=english_bpe, for_single_words=True)
 
 
-class Factory_BPE_Pythonic(TokeniserFactory[ClassicBPE[WithSpecials]]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+class Factory_BPE_Pythonic(TokeniserFactory[ClassicBPE]):
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._prep = preprocessor
         self._files = files
         self._specials = specials
@@ -79,7 +97,7 @@ class Factory_BPE_Pythonic(TokeniserFactory[ClassicBPE[WithSpecials]]):
     def buildTokeniser(self):
         return ClassicBPE(
             preprocessor=self._prep or self._files.preprocessorEffective(),
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             merges=self._files.getMerges()
         )
 
@@ -88,8 +106,8 @@ class Factory_BPE_Pythonic(TokeniserFactory[ClassicBPE[WithSpecials]]):
 #       but two things are holding me back:
 #   1. There may be users who want to have one single import for all functionality in tktkt, i.e. from tktkt.factories.tokenisers import *, rather than having to go look for them.
 #   2. Factories also abstract over Artifacts and this is useful for idiots who can't use an interface.
-class Factory_BPEKnockout(TokeniserFactory[BPEKnockout[WithSpecials]]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS,
+class Factory_BPEKnockout(TokeniserFactory[BPEKnockout]):
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  reference_segmentations: ModestDataset=None):
         self._prep = preprocessor
         self._files = files
@@ -99,15 +117,15 @@ class Factory_BPEKnockout(TokeniserFactory[BPEKnockout[WithSpecials]]):
     def buildTokeniser(self):
         return BPEKnockout(
             preprocessor=self._prep or self._files.preprocessorEffective(),
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             merges=self._files.getMerges(),
             reference_segmentations=self._reference
         )
 
 
-class Factory_ReBPE(TokeniserFactory[ReBPE[WithSpecials]]):
+class Factory_ReBPE(TokeniserFactory[ReBPE]):
     def __init__(self, iterations: int, reduced: bool=False,
-                 preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS,
+                 preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  reference_segmentations: ModestDataset=None):
         self._prep = preprocessor
         self._files = files
@@ -119,7 +137,7 @@ class Factory_ReBPE(TokeniserFactory[ReBPE[WithSpecials]]):
     def buildTokeniser(self):
         return ReBPE(
             preprocessor=self._prep or self._files.preprocessorEffective(),
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             merges=self._files.getMerges(),
 
             iterations=self.its,
@@ -128,13 +146,13 @@ class Factory_ReBPE(TokeniserFactory[ReBPE[WithSpecials]]):
         )
 
 
-class Factory_KudoPiece(TokeniserFactory[KudoPieceTokeniser[WithSpecials]]):
+class Factory_KudoPiece(TokeniserFactory[KudoPieceTokeniser]):
     """
     Defaults to the 32k SlimPajama vocab.
     """
 
     def __init__(self, kbest: int=64, alpha: float=1.0,
-                 preprocessor: Preprocessor=None, files: KudoPieceArtifacts=KudoPiece32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+                 preprocessor: Preprocessor=None, files: KudoPieceArtifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._prep = preprocessor
         self._files = files
         self._specials = specials
@@ -145,7 +163,7 @@ class Factory_KudoPiece(TokeniserFactory[KudoPieceTokeniser[WithSpecials]]):
         return KudoPieceTokeniser(
             preprocessor=self._prep or self._files.preprocessorNative(),  # Native preprocessor due to SentencePiece inference.
             model_file=self._files.getModelFile(),
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
 
             kbest=self._kbest,
             smoothing_power=self._alpha
@@ -153,7 +171,7 @@ class Factory_KudoPiece(TokeniserFactory[KudoPieceTokeniser[WithSpecials]]):
 
 
 class Factory_LeastToken(TokeniserFactory[LeastTokenViterbi]):
-    def __init__(self, preprocessor: Preprocessor=None, files: Artifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+    def __init__(self, preprocessor: Preprocessor=None, files: Artifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._prep = preprocessor or files.preprocessorEffective()
         self._specials = specials
@@ -161,13 +179,13 @@ class Factory_LeastToken(TokeniserFactory[LeastTokenViterbi]):
     def buildTokeniser(self):
         return LeastTokenViterbi(
             preprocessor=self._prep,
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             max_step=20
         )
 
 
 class Factory_LeastToken_BPEKnockout(TokeniserFactory[LeastTokenViterbi]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS,
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  reference_segmentations: ModestDataset=None):
         self._files = files
         self._prep = preprocessor or files.preprocessorEffective()
@@ -178,7 +196,7 @@ class Factory_LeastToken_BPEKnockout(TokeniserFactory[LeastTokenViterbi]):
         # Prune the vocabulary with BPE-knockout
         only_for_vocabulary = BPEKnockout(
             preprocessor=ModernEnglishPreprocessor(RobertaSpaceMarker),
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             merges=self._files.getMerges(),
             reference_segmentations=self._reference
         )
@@ -202,7 +220,7 @@ class Factory_BoMMaSum(TokeniserFactory[BoMMa_Sum]):
     def __init__(self,
                  generator: _ScoreGeneratorUsingCharacterClassifier=BoundaryScoresChosen(LinearPT(-1, +1, negate_as_complement=True)),
                  constraint: type[VocabularyConstraint]=VocabularyConstraintExact,
-                 preprocessor: Preprocessor=None, files: Artifacts=KudoPiece32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+                 preprocessor: Preprocessor=None, files: Artifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._prep = preprocessor  # TODO: As we know, BoMMa has a two-preprocessor problem.
         self._files = files
         self._specials = specials
@@ -219,7 +237,7 @@ class Factory_BoMMaSum(TokeniserFactory[BoMMa_Sum]):
             score_generator=self.generator,
 
             vocabulary_constraint_class=self.constraint,
-            vocab=self._files.getVocabulary(specials=self._specials)
+            vocab=self._files.getVocabulary(**self._specials.splat())
         ).from_object(english_canine_mbr)
 
 
@@ -229,7 +247,7 @@ class Factory_BoMMaSum_FromTransform(Factory_BoMMaSum):
                  generator: type[_ScoreGeneratorUsingCharacterClassifierForTransform]=BoundaryScoresChosen,
                  score_transform: ProbabilityTransform=LinearPT(-1, +1, negate_as_complement=False),
                  constraint: type[VocabularyConstraint]=VocabularyConstraintExact,
-                 specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+                 specials: UnkedSpecials=DEFAULT_SPECIALS):
         super().__init__(generator=generator(score_transform), constraint=constraint, files=files, specials=specials)
 
 
@@ -249,7 +267,7 @@ class Factory_BoMMaProduct(TokeniserFactory[BoMMa_Product]):
     and so that two perfect splits are better than one perfect split.
     """
 
-    def __init__(self, files: Artifacts=KudoPiece32ki_SlimPajama3M(), score_transform: MultiplicativelyBalancedProbabilityTransform=DoublingMBPT(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+    def __init__(self, files: Artifacts=KudoPiece32ki_SlimPajama3M(), score_transform: MultiplicativelyBalancedProbabilityTransform=DoublingMBPT(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
         self.balanced_transform = score_transform
@@ -263,12 +281,12 @@ class Factory_BoMMaProduct(TokeniserFactory[BoMMa_Product]):
             score_generator=BoundaryScoresChosen(self.balanced_transform),
 
             vocabulary_constraint_class=VocabularyConstraintExact,
-            vocab=self._files.getVocabulary(specials=self._specials)
+            vocab=self._files.getVocabulary(**self._specials.splat())
         ).from_object(english_canine_mbr)
 
 
 class Factory_LeastTokenThenProbability(TokeniserFactory[LeastTokenViterbiWithProbabilityTiebreaker]):
-    def __init__(self, files: Artifacts, specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+    def __init__(self, files: Artifacts, specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
 
@@ -278,13 +296,13 @@ class Factory_LeastTokenThenProbability(TokeniserFactory[LeastTokenViterbiWithPr
             preprocessor=self._files.preprocessorEffective(),
             max_step=20,
 
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             logprob_classifier=english_canine_mbr
         )
 
 
 class Factory_ProbabilityThenLeastToken(TokeniserFactory[ProbabilityViterbiWithLeastTokenTiebreaker]):
-    def __init__(self, files: Artifacts, specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+    def __init__(self, files: Artifacts, specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
 
@@ -294,15 +312,15 @@ class Factory_ProbabilityThenLeastToken(TokeniserFactory[ProbabilityViterbiWithL
             preprocessor=self._files.preprocessorEffective(),
             max_step=20,
 
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             logprob_classifier=english_canine_mbr
         )
 
 
-class Factory_CanineBPEdropout(TokeniserFactory[GuidedBPEDropout[WithSpecials]]):
+class Factory_CanineBPEdropout(TokeniserFactory[GuidedBPEDropout]):
 
     def __init__(self, deterministic_threshold: float=None,
-                 files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS):
+                 files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
         self.threshold = deterministic_threshold
@@ -312,7 +330,7 @@ class Factory_CanineBPEdropout(TokeniserFactory[GuidedBPEDropout[WithSpecials]])
         return GuidedBPEDropout(
             preprocessor=self._files.preprocessorEffective(),
 
-            vocab=self._files.getVocabulary(specials=self._specials),
+            vocab=self._files.getVocabulary(**self._specials.splat()),
             merges=self._files.getMerges(),
 
             dropout_probability=english_canine_mbr,
@@ -320,8 +338,8 @@ class Factory_CanineBPEdropout(TokeniserFactory[GuidedBPEDropout[WithSpecials]])
         )
 
 
-class Factory_Character(TokeniserFactory[UnicodeTokeniser[WithSpecials]]):
-    def __init__(self, specials: WithSpecials=NoSpecials()):
+class Factory_Character(TokeniserFactory[UnicodeTokeniser]):
+    def __init__(self, specials: Specials=NoSpecials()):
         self._specials = specials
 
     def buildTokeniser(self):
@@ -350,9 +368,9 @@ class Factory_Switch(TokeniserFactory[StochasticTokeniserSwitch]):
         )
 
 
-class Factory_GRaMPa(TokeniserFactory[GRaMPa[WithSpecials]]):
+class Factory_GRaMPa(TokeniserFactory[GRaMPa]):
 
-    def __init__(self, preprocessor: Preprocessor=None, vocab_file: Artifacts=KudoPiece32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS,
+    def __init__(self, preprocessor: Preprocessor=None, vocab_file: Artifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  minimal_length: int=1, temperature: float=1.0, r2l_not_l2r: bool=False):
         self._prep = preprocessor
         self._vocab_file = vocab_file
@@ -364,7 +382,7 @@ class Factory_GRaMPa(TokeniserFactory[GRaMPa[WithSpecials]]):
     def buildTokeniser(self):
         return GRaMPa(
             preprocessor=self._prep or self._vocab_file.preprocessorEffective(),  # Effective preprocessor because GRaMPa inference has no built-in preprocessor.
-            vocab=self._vocab_file.getVocabulary(specials=self._specials),
+            vocab=self._vocab_file.getVocabulary(**self._specials.splat()),
 
             probabilities_to_probabilities=PowerNormalisation(temperature=self._temp),
             minimal_token_length=self._minlen,
@@ -379,7 +397,7 @@ class Factory_SwitchyGrampa_ULM(TokeniserFactory[StochasticTokeniserSwitch]):
     the StochasticTokeniserSwitch constructor directly or make your own factory.
     """
 
-    def __init__(self, files: KudoPieceArtifacts=KudoPiece32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS,
+    def __init__(self, files: KudoPieceArtifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  p: float=0.5,
                  temperature: float=1.0, l_min: int=1,
                  kbest: int=1, smoothing_power: float=1.0):
@@ -394,18 +412,19 @@ class Factory_SwitchyGrampa_ULM(TokeniserFactory[StochasticTokeniserSwitch]):
         self.smoothing_power = smoothing_power
 
     def buildTokeniser(self):
+        from ..preprocessors.boundaries import detectBoundaryMarkerFromVocabulary
         global_preprocessor = Preprocessor(TruncateAndNormalise(1_000_000), IdentityMapper(), TraditionalPretokeniser())
 
         build1 = Factory_KudoPiece(
             files=self._files,
-            specials=self._specials,
+            **self._specials.splat(),
             kbest=self.kbest,
             alpha=self.smoothing_power
         )
         build2 = Factory_GRaMPa(
             preprocessor=ModernEnglishPreprocessor(marker=detectBoundaryMarkerFromVocabulary(self._files.getVocabulary())),
             vocab_file=self._files,
-            specials=self._specials,
+            **self._specials.splat(),
             minimal_length=self.l,
             temperature=self.t
         )
@@ -428,7 +447,7 @@ class Factory_SwitchyGrampa_BPE(TokeniserFactory[StochasticTokeniserSwitch]):
     the StochasticTokeniserSwitch constructor directly or make your own factory.
     """
 
-    def __init__(self, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: SpecialsExtended[WithSpecials]=DEFAULT_SPECIALS, p: float=0.5,
+    def __init__(self, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS, p: float=0.5,
                  temperature: float=1.0, l_min: int=1,
                  dropout: float=0.0):
         self._files = files
@@ -441,18 +460,19 @@ class Factory_SwitchyGrampa_BPE(TokeniserFactory[StochasticTokeniserSwitch]):
         self.dropout = dropout
 
     def buildTokeniser(self):
+        from ..preprocessors.boundaries import detectBoundaryMarkerFromVocabulary
         global_preprocessor = Preprocessor(TruncateAndNormalise(1_000_000), IdentityMapper(), TraditionalPretokeniser())
         sub_preprocessor = ModernEnglishPreprocessor(marker=detectBoundaryMarkerFromVocabulary(self._files.getVocabulary()))
         build1 = Factory_BPE(
             preprocessor=sub_preprocessor,
             files=self._files,
-            specials=self._specials,
+            **self._specials.splat(),
             dropout=self.dropout
         )
         build2 = Factory_GRaMPa(
             preprocessor=sub_preprocessor,
             vocab_file=self._files,
-            specials=self._specials,
+            **self._specials.splat(),
             minimal_length=self.l,
             temperature=self.t
         )

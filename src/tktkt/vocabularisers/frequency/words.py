@@ -13,11 +13,11 @@ from ._artifacts import CacheableWordFrequencyList
 import logging
 logger = logging.getLogger(__name__)
 
-__all__ = ["CountWords", "CountingConfig"]
+__all__ = ["CountWords", "WordCountingConfig"]
 
 
 @dataclass
-class CountingConfig:
+class WordCountingConfig:
     checkpoint_every_examples: int
     shard_if_keys_exceed: int         # Upper bound on the amount of keys you want to keep in memory at once when counting. When exceeded, flush/siphon/shard everything to disk and start with an empty counter.
     drop_if_multiple_exceeded: float  # When merging multiple shards, some multiple of the memory of counting is needed. When even this is exceeded, we start dropping low-frequency words (all the 1s, then all the 2s, ...) until we are good again.

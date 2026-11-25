@@ -26,7 +26,7 @@
     def encode(self, corpus: list[str]) -> list[str]:
         import multiprocess.pool as mpl
         with mpl.Pool() as pool:
-            out = pool.map(self.prepareAndTokenise, streamProgress(corpus))
+            out = pool.map(self.tokeniseWithPreprocessing, streamProgress(corpus))
         return out
     ```
 - BPE-breakdown:

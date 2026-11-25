@@ -8,7 +8,7 @@ def test_bytefallback():
     tk = L2R_Greedy(preprocessor=IdentityPreprocessor, vocab=Vocab(
         ["a", "b", "c", "L", "n"],
         specials=NoSpecials(),
-        unk_id=0
+        unk=0
     ))
 
     without_unk = "abc"

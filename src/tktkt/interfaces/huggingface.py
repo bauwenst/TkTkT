@@ -13,7 +13,7 @@ import warnings
 import json
 from transformers.tokenization_python import PythonBackend
 
-from .tokenisers import TokeniserWithVocabulary, WithSpecials
+from .tokenisers import TokeniserWithVocabulary
 from .identifiers import Specials
 
 
@@ -95,7 +95,7 @@ class TktktToHuggingFace(HuggingFaceTokeniserInterface):
     which we want to avoid (the entire raison d'être of TkTkT...).
     """
 
-    def __init__(self, tktkt: TokeniserWithVocabulary[WithSpecials], specials_map: dict[str,str]=None, specials_formatter: Callable[[str],str]=None, **kwargs):
+    def __init__(self, tktkt: TokeniserWithVocabulary, specials_map: dict[str,str]=None, specials_formatter: Callable[[str],str]=None, **kwargs):
         """
         :param specials_map: Maps the constructor arguments of SpecialTokensMixin, i.e. "bos_token", "eos_token", ...
                              to the special keys in the given tokeniser's Vocab's Specials.
@@ -150,7 +150,7 @@ class TktktToHuggingFace(HuggingFaceTokeniserInterface):
         The tokeniser itself cannot do this itself because it doesn't use the unsafe vocabulary, so it will always
         segment those surface strings IF GIVEN them.
         """
-        return self.tktkt.prepareAndTokenise(text)  #, **kwargs)
+        return self.tktkt.tokeniseWithPreprocessing(text)  #, **kwargs)
 
     def convert_tokens_to_string(self, tokens: list[str]) -> str:
         return self.tktkt.preprocessor.undo(tokens)

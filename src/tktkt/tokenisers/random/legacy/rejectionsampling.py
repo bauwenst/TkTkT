@@ -1,3 +1,6 @@
+"""
+Legacy regularisers based on generating a segmentation randomly and then rejecting it if it's invalid. Superseded by GRaMPa.
+"""
 from math import prod
 import numpy.random as npr
 
@@ -6,7 +9,7 @@ from ....interfaces.identifiers import SubwordCollection
 from ....util.strings import bitstringToTokens, indicesToTokens
 
 
-class RandomVocabSegmentation_RejectionSampling_BiasedBernoulli(TokeniserWithVocabulary[WithSpecials]):
+class RandomVocabSegmentation_RejectionSampling_BiasedBernoulli(TokeniserWithVocabulary):
     """
     Splits the given string at random positions and checks if all resulting tokens are in the given vocab.
     Retries until the answer is yes.

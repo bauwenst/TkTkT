@@ -1,8 +1,7 @@
 from collections import Counter
 
-from ...interfaces.vocabularisers import T_CacheableArtifact
-from ...interfaces import Artifacts
 from ...interfaces.vocabularisers import *
+from ...interfaces.vocabularisers import T_CacheableArtifact
 from ...util.strings import shash, substrings
 from ._artifacts import CacheableStringFrequencies
 

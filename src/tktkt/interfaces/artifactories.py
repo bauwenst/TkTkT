@@ -3,19 +3,21 @@ from typing_extensions import Self
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from .identifiers import WithSpecials, NoSpecials, UnidentifiedVocab, SpecialsExtended, Vocab
+from .identifiers import WithSpecials, NoSpecials, UnidentifiedVocab, Vocab
 from .preprocessors import Preprocessor
 from .tokenisers import Tokeniser
 from ..util.types import Comparable
 from ..util.interfaces import Cacheable
-from ..util.strings import anySubstringIn
 
 
 T = TypeVar("T", bound=Tokeniser)
 
 class TokeniserFactory(ABC, Generic[T]):
     """
-    Object that instantiates a tokeniser with mostly default parameters.
+    Object that knows how to read a specific Tokeniser's Artifacts so that the user doesn't have to, and knows about
+    default parameter values.
+
+    The constructor likely has three parameters: the past (Preprocessor), the present (Artifacts), and the future (UnkedSpecials).
     """
 
     @abstractmethod
@@ -72,7 +74,8 @@ class Artifacts(ABC):
         self._vocab_cache: Vocab = None
 
     def getVocabulary(self,
-        specials: SpecialsExtended[WithSpecials]=SpecialsExtended(NoSpecials()),
+        specials: WithSpecials=NoSpecials(),
+        unk: Optional[int]=None,
         type_sorting_key: Callable[[str], Comparable]=None
     ) -> Vocab[WithSpecials]:
         """
@@ -80,12 +83,12 @@ class Artifacts(ABC):
             1. the order of the remaining types;
             2. which specials to add to them.
         """
-        if self._vocab_cache is None or (self._vocab_cache.specials != specials.specials or self._vocab_cache.UNK != specials.unk):
+        if self._vocab_cache is None or (self._vocab_cache.specials != specials or self._vocab_cache.UNK != unk):
             removed_types = self._bakedSpecials()
             iterator = filter(lambda t: t not in removed_types, self._getVocabulary())
             if type_sorting_key is not None:
                 iterator = sorted(iterator, key=type_sorting_key)
-            self._vocab_cache = Vocab(iterator, specials=specials.specials, unk_id=specials.unk)
+            self._vocab_cache = Vocab(iterator, specials=specials, unk=unk)
         return self._vocab_cache
 
     @abstractmethod

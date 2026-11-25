@@ -8,9 +8,7 @@ import numpy as np
 import numpy.random as npr
 from collections import Counter
 
-from .words import CountWords, CountingConfig
-from ...interfaces import Artifacts
-from ...interfaces.artifactories import CacheableArtifactsWithVocabulary
+from .words import CountWords, WordCountingConfig
 from ...interfaces.preprocessors import Pretokeniser, Pretokens
 from ...interfaces.vocabularisers import *
 from ...preprocessors.splitters import PretokeniserSequence

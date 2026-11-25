@@ -5,8 +5,6 @@ Builds a vocabulary using the SaGe algorithm described in
 During vocabulary building, words are kept in the context of their sentences rather than coming from a word frequency
 list. The resulting vocabulary is just a set of subwords without context, however.
 """
-from ...interfaces import Artifacts
-from ...interfaces.artifactories import CacheableArtifactsWithVocabulary
 from ...interfaces.vocabularisers import *
 from ...util.iterables import deduplicate
 from ...util.strings import shash

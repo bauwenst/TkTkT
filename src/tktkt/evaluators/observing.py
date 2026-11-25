@@ -10,7 +10,7 @@ other metrics, and so on.
 It's kind of a pub/sub or callback or recursive map() system.
 Observables communicate with Observers through method calls. Observers communicate with Observables using exceptions.
 """
-from typing import Union
+from typing import Union, Any
 
 from ..interfaces import Preprocessor
 from ..interfaces.tokenisers import Tokeniser
@@ -217,7 +217,7 @@ class ObservableTokeniser(ImmediatelyObservableObserver[str,Tokens]):
         return self.tokeniser.getName()
 
     def _transit(self, sample: str, _) -> Tokens:
-        return self.tokeniser.prepareAndTokenise(sample)
+        return self.tokeniser.tokeniseWithPreprocessing(sample)
 
 
 class ObservableFunction(ImmediatelyObservableObserver[Received,Sent]):

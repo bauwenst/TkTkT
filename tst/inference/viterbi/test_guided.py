@@ -49,7 +49,7 @@ class PrototypingViterbi(ViterbiTokeniser):
 def tst_verify_scoregrid():
     # Tokenise
     tk = PrototypingViterbi(IdentityPreprocessor, getVocab(), max_step=None)
-    print(tk.prepareAndTokenise(word))
+    print(tk.tokeniseWithPreprocessing(word))
 
     # Show score grid
     constraint = tk.objectives[0].score_generator
@@ -58,7 +58,7 @@ def tst_verify_scoregrid():
     print(grid_wrapper)
 
     # Show probabilities the score grid came from
-    from tst.visualisation.canine_boundaries import visualisePredictedBoundaries
+    from tst.visualisers.test_canine_boundaries import visualisePredictedBoundaries
     print("Probabilities:", np.exp(classifier.getPointLogProbabilities(word)).tolist())
     print("\tVisualised:", visualisePredictedBoundaries(classifier, word))
 
@@ -101,7 +101,7 @@ def tst_compare_to_robbert():
     for word in words:
         print(word)
         print("\tRobBERT BPE:",               baseline.tokenize(word))
-        print("\tSame vocab, new inference:", tk.prepareAndTokenise(word))
+        print("\tSame vocab, new inference:", tk.tokeniseWithPreprocessing(word))
 
 
 if __name__ == "__main__":

@@ -9,10 +9,10 @@ from ....interfaces.tokenisers import *
 from ....util.iterables import maxargmax
 
 
-class TopDownTree(TokeniserWithVocabulary[WithSpecials]):
+class TopDownTree(TokeniserWithVocabulary):
 
     def __init__(self, preprocessor_before_classifier: Preprocessor, preprocessor_after_classifier: Preprocessor,
-                 vocab: Vocab[WithSpecials]):
+                 vocab: Vocab):
         super().__init__(preprocessor=preprocessor_before_classifier, vocab=vocab)
         self.hard_boundaries = preprocessor_after_classifier
 

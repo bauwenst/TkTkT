@@ -1,13 +1,13 @@
-from typing import Iterable, Generic
+from typing import Iterable
 from abc import ABC, abstractmethod
 
-from .identifiers import Vocab, WithSpecials
+from .identifiers import Vocab
 from .preprocessors import Preprocessor
 from ..util.exceptions import MissingUnkError
 from ..util.types import Tokens
 
 
-__all__ = ["Preprocessor", "Tokeniser", "TokeniserWithVocabulary", "Vocab", "WithSpecials", "Tokens"]
+__all__ = ["Preprocessor", "Tokeniser", "TokeniserWithVocabulary", "Vocab", "Tokens"]
 
 
 class Tokeniser(ABC):
@@ -22,7 +22,7 @@ class Tokeniser(ABC):
     def tokenise(self, pretoken: str) -> Tokens:
         pass
 
-    def prepareAndTokenise(self, text: str) -> Tokens:  # TODO: Should rename this to preprocessThenTokenise() or tokeniseAfterPreprocessing(), but I will keep this for a 2026 version.
+    def tokeniseWithPreprocessing(self, text: str) -> Tokens:
         tokens = []
         for pretoken in self.preprocessor.do(text):
             tokens.extend(self.tokenise(pretoken))
@@ -35,23 +35,30 @@ class Tokeniser(ABC):
         return self.getName()
 
 
-class TokeniserWithVocabulary(Tokeniser, Generic[WithSpecials]):
+class TokeniserWithVocabulary(Tokeniser):
     """
     Subword tokeniser which additionally contains a bijection from strings it produces to integer identifiers
     (except for a default UNK identifier which many strings can map to, namely all that don't have a unique integer identifier).
 
     By default, a tokeniser of this class is also able to enumerate the types that belong to its identifiers.
     """
-    # Implementation note:
-    #     Tokenisers that are not injective (i.e. many tokens can map to the same ID) can still be modelled as a bijective
+
+    # Implementation notes:
+    #   - Tokenisers that are not injective (i.e. many tokens can map to the same ID) used to be a separate class since
+    #     they did not provide the same mapping as a fully bijective vocabulary. However, they can still be modelled as a bijective
     #     tokeniser, but with an extra mapping between their output space and the vocabulary's input space. In that case, the
     #     vocabulary contains surrogate keys that have no surface-level meaning (e.g. V = {"token1": 1, "token2": 2, ...}
     #     and M = {"cat": "token1", "dog": "token1", "giraffe": "token1", "house": "token2", ...}) and the implementer can
     #     choose which strings to expose instead.
+    #   - There used to be a type parameter for the vocabulary's Specials on this class. It was removed because it had a
+    #     lot of downstream consequences (e.g. every subclass had to annotate itself with the type parameter, and a lot
+    #     of hassle trying to design factories around inferring the type of specials) whilst there were very few
+    #     use cases (none) where tokeniser.vocab.specials... needed autocompletion. Furthermore, type checkers really
+    #     fought type inference from constructor arguments, making the system not work in practice anyway.
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials]):
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab):
         super().__init__(preprocessor=preprocessor)
-        self.vocab = vocab
+        self.vocab: Vocab = vocab
         self._accept_all_types = False  # if True, overrides hasType() by always returning True.
 
     # Iteration:
@@ -70,7 +77,7 @@ class TokeniserWithVocabulary(Tokeniser, Generic[WithSpecials]):
         """Convert the given type/token to an ID. Note: explicitly NOT meant for specials. Use .vocab.specials for this."""
         try:  # try-except is the fastest method to check+return a key in use cases where most lookups are valid (https://stackoverflow.com/a/28860508/9352077).
             return self.vocab[t]
-        except:
+        except KeyError:
             if self.vocab.UNK is not None:
                 return self.vocab.UNK
             else:
@@ -79,7 +86,7 @@ class TokeniserWithVocabulary(Tokeniser, Generic[WithSpecials]):
     def idToType(self, i: int) -> str:
         try:
             return self.vocab.inverse[i]
-        except:
+        except KeyError:
             if i in self.vocab.specials:
                 return ""
             else:
@@ -111,4 +118,4 @@ def prepare_tokenise_decode(string: str, tokeniser: Tokeniser, preprocessor: Pre
     Note: the preprocessor should be the effective preprocessor. E.g.: if you're using SentencePiece, this is your actual
     preprocessor followed by a mapper that adds the KudoSpaceMarker as a prefix.
     """
-    return preprocessor.undo_per_token(tokeniser.prepareAndTokenise(string))
+    return preprocessor.undo_per_token(tokeniser.tokeniseWithPreprocessing(string))

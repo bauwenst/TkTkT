@@ -105,7 +105,7 @@ class TokeniserAsPretokeniser(Pretokeniser):
 
     def split(self, text: str) -> Pretokens:
         if self._do_preprocess:
-            return self._tokeniser.prepareAndTokenise(text)
+            return self._tokeniser.tokeniseWithPreprocessing(text)
         else:
             return self._tokeniser.tokenise(text)
 

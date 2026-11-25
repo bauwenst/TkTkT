@@ -82,6 +82,56 @@ def theory_inheritance_methodtype():
     box._x
 
 
+def theory_inheritance_nestedgeneric():
+    """
+    Simulation of what we want TokeniserFactory to achieve:
+        - Factory has a generic Tokeniser parameter
+        - Tokeniser has a generic Specials parameter
+        - Make it so that you can somehow supply a Specials subclass to the Factory, and out comes a Tokeniser with that Specials class on it.
+    """
+
+    class Inner:  # Specials
+        pass
+
+    class InnerA(Inner):
+        def __init__(self):
+            self.a = 1
+
+    class InnerB(Inner):
+        def __init__(self):
+            self.b = "thing"
+
+    T_Inner = TypeVar("T_Inner", bound=Inner)
+
+    class Wrapper(Generic[T_Inner]):  # Vocab
+        def __init__(self, i: T_Inner):
+            self.inner = i
+
+    class Middle(Generic[T_Inner]):  # Tokeniser
+        def __init__(self, wrapper: Wrapper[T_Inner]):
+            self.wrapper = wrapper
+
+    class MiddleX(Middle[T_Inner]):
+        pass
+
+    T_Middle = TypeVar("T_Middle", bound=Middle)
+
+    class Outer(Generic[T_Middle]):  # Factory
+        def makeMiddle(self) -> T_Middle:
+            pass
+
+    class OuterX(Outer[MiddleX[T_Inner]]):
+        def __init__(self, inner: T_Inner):
+            pass
+
+    # Make factory for tokeniser X with specials of type A
+    o = OuterX(InnerA())
+    o.makeMiddle().wrapper.inner  # DOESN'T give .a
+
+    # Even simpler: just a straight wrap. It should be very clear what the type of w's field is.
+    w = Wrapper(InnerA())
+    w.inner  # Even this doesn't work, so Vocab being generic is useless.
+
 # def test_deserialiser():
 #     from tktkt.factories.specials import RobertaSpecials
 #     from tktkt.factories.artifacts import BPE32ki_SlimPajama3M
@@ -94,26 +144,26 @@ def theory_inheritance_methodtype():
 #
 #     v = d2.getVocabulary()
 #     v.specials  # Works
-
-def test_extendedspecials():
-    from tktkt.interfaces.identifiers import SpecialsExtended
-    from tktkt.factories.specials import RobertaSpecials
-    from tktkt.factories.artifacts import BPE32ki_SlimPajama3M
-
-    extended_specials = SpecialsExtended(RobertaSpecials(-1,-1,-1,-1))
-    extended_specials.specials  # FIXME: Doesn't work, oh oh
-
-    d: BPE32ki_SlimPajama3M = BPE32ki_SlimPajama3M()
-    v = d.getVocabulary(specials=extended_specials)
-    v.specials
-
-    # TODO: These work, but I'm quite disappointed by the fact that SpecialsExtended can't infer the type of WithSpecials due to it being in the constructor.
-    extended_specials_2: SpecialsExtended[RobertaSpecials] = SpecialsExtended(RobertaSpecials(-1,-1,-1,-1))
-    extended_specials_2.specials
-
-    d: BPE32ki_SlimPajama3M = BPE32ki_SlimPajama3M()
-    v = d.getVocabulary(specials=extended_specials)
-    v.specials
+#
+# def test_extendedspecials():  # No longer relevant now that UnkedSpecials is no longer a generic, of course.
+#     from tktkt.interfaces.identifiers import UnkedSpecials
+#     from tktkt.factories.specials import RobertaSpecials
+#     from tktkt.factories.artifacts import BPE32ki_SlimPajama3M
+#
+#     extended_specials = UnkedSpecials(RobertaSpecials(-1, -1, -1, -1))
+#     extended_specials.specials  # FIXME: Doesn't work, oh oh
+#
+#     d: BPE32ki_SlimPajama3M = BPE32ki_SlimPajama3M()
+#     v = d.getVocabulary(specials=extended_specials)
+#     v.specials
+#
+#     # TODO: These work, but I'm quite disappointed by the fact that SpecialsExtended can't infer the type of WithSpecials due to it being in the constructor.
+#     extended_specials_2: UnkedSpecials = UnkedSpecials(RobertaSpecials(-1, -1, -1, -1))
+#     extended_specials_2.specials
+#
+#     d: BPE32ki_SlimPajama3M = BPE32ki_SlimPajama3M()
+#     v = d.getVocabulary(specials=extended_specials)
+#     v.specials
 
 
 def test_factory():
@@ -126,9 +176,9 @@ def test_factory():
 def test_tokeniser():
     from tktkt.factories.tokenisers import Factory_BPE_Pythonic, BPE32ki_SlimPajama3M, ClassicBPE, TokeniserFactory
     from tktkt.factories.specials import RobertaSpecials
-    from tktkt.interfaces.identifiers import SpecialsExtended
+    from tktkt.interfaces.identifiers import UnkedSpecials
 
-    s: SpecialsExtended[RobertaSpecials] = SpecialsExtended(RobertaSpecials(-1,-1,-1,-1), unk=0)
+    s: UnkedSpecials = UnkedSpecials(RobertaSpecials(-1, -1, -1, -1), unk=0)
 
     d1: BPE32ki_SlimPajama3M = BPE32ki_SlimPajama3M()
     f1 = Factory_BPE_Pythonic(files=d1)

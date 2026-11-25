@@ -20,10 +20,10 @@ test_words = [
 
 print("=" * 40)
 for word in test_words:
-    syllables = tk.prepareAndTokenise(word)
+    syllables = tk.tokeniseWithPreprocessing(word)
     print(f"{word:20s} -> {' + '.join(syllables)}")
 
 print()
 text = "Atasözleri geçmişten günümüze kadar ulaşan sözlerdir"
 print(f"Input : {text}")
-print(f"Output: {tk.prepareAndTokenise(text)}")
+print(f"Output: {tk.tokeniseWithPreprocessing(text)}")

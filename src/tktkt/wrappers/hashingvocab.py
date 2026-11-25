@@ -2,6 +2,7 @@ from typing import Iterable, TypeVar, Generic
 from abc import ABC, abstractmethod
 
 from ..interfaces.tokenisers import *
+from ..interfaces.identifiers import Specials
 from ..util.iterables import arePositive, areContiguous
 from ..util.strings import shash
 
@@ -41,7 +42,7 @@ class _ShiftedIntegerMapping(ABC, Generic[T]):
 
     def __init__(self, raw_size: int, reserved_integers: Iterable[int]):
         """
-        :param size: Size of the range of integers WITHOUT counting the reserved ones.
+        :param raw_size: Size of the range of integers WITHOUT counting the reserved ones.
         :param reserved_integers: These integers will not be used by .get(), and as a result, the entire
                                   range of .get() will shift up by the amount of reserved integers (without
                                   counting reserved integers that are so large nothing can collide with them).
@@ -91,7 +92,7 @@ class HashAndModuloMapping(_ShiftedIntegerMapping[T]):
         return shash(key) % self._size
 
 
-class TokeniserWithHashingVocab(TokeniserWithVocabulary[WithSpecials]):
+class TokeniserWithHashingVocab(TokeniserWithVocabulary):
     """
     Wraps an existing Tokeniser such that it gets a vocabulary mapping from tokens to IDs.
 
@@ -103,7 +104,7 @@ class TokeniserWithHashingVocab(TokeniserWithVocabulary[WithSpecials]):
     tokenisers that have no idea about such a set and thus also can't enforce that the produced tokens are inside one.
     """
 
-    def __init__(self, tokeniser: Tokeniser, vocab_size: int, specials: WithSpecials, default_id_decodes: dict[int, str]=None):
+    def __init__(self, tokeniser: Tokeniser, vocab_size: int, specials: Specials, default_id_decodes: dict[int, str]=None):
         """
         :param default_id_decodes: An approximation of the reverse vocabulary mapping. An infinite amount of strings
                                    map to each ID, so an ID can technically not be decoded to one string.
@@ -115,7 +116,7 @@ class TokeniserWithHashingVocab(TokeniserWithVocabulary[WithSpecials]):
         super().__init__(preprocessor=tokeniser.preprocessor, vocab=Vocab(
                 ordered_types=[f"[ID={i}]" for i in range(self.hash.size()) if i not in specials],
                 specials=specials,
-                unk_id=None
+                unk=None
             )
         )
         self.core = tokeniser

@@ -1,15 +1,15 @@
 from typing import Iterable
 
 from ...interfaces.tokenisers import *
-
+from ...interfaces.identifiers import Specials
 
 UNICODE_VALUES = 149_813 + 65
 
 
-class UnicodeTokeniser(TokeniserWithVocabulary[WithSpecials]):
+class UnicodeTokeniser(TokeniserWithVocabulary):
 
-    def __init__(self, preprocessor: Preprocessor, specials: WithSpecials):
-        super().__init__(preprocessor=preprocessor, vocab=Vocab([], specials=specials, unk_id=None))  # TODO: These specials currently don't affect the IDs of all the types...
+    def __init__(self, preprocessor: Preprocessor, specials: Specials):
+        super().__init__(preprocessor=preprocessor, vocab=Vocab([], specials=specials, unk=None))  # TODO: These specials currently don't affect the IDs of all the types...
 
     def tokenise(self, word: str) -> Tokens:
         return list(word)

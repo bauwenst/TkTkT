@@ -18,7 +18,7 @@ import numpy as np
 from math import log
 from modest.formats.tsv import iterateTsv
 
-from ..counters.strings import CountSubstrings, CountCharacters
+from ..frequency import CountSubstrings, CountCharacters
 from ...evaluators import FutureObserver
 from ...evaluators.entropy import Entropy, TokenUnigramDistribution
 from ...factories.evaluators import evaluateTokeniser

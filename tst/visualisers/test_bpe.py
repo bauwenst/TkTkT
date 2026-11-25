@@ -10,7 +10,7 @@ def minimalWorkingExample():
     bpe = Factory_BPE_Pythonic(files=BPE50k_RobertaBase()).buildTokeniser()
 
     viz = BpeVisualiser(bpe)
-    tokens, latex = viz.prepareAndTokenise_visualised_animated("horseshoe")
+    tokens, latex = viz.tokeniseWithPreprocessing_visualised_animated("horseshoe")
 
     print(viz.getLatexPreamble())
     print(latex)
@@ -69,6 +69,6 @@ if __name__ == "__main__":
     from tktkt.visualisers.bpe.trees import BpeVisualiser
     bpe = makeBPEknockout()
     viz = BpeVisualiser(bpe)
-    tokens, latex = viz.prepareAndTokenise_visualised_animated("horseshoe")
+    tokens, latex = viz.tokeniseWithPreprocessing_visualised_animated("horseshoe")
     print(latex)
     print(tokens)

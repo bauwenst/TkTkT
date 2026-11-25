@@ -7,14 +7,14 @@ from ...util.strings import indicesToTokens
 from ...util.printing import sgnprint
 
 
-class RandomVocabSegmentation_GreedyMarkov(TokeniserWithVocabulary[WithSpecials]):
+class RandomVocabSegmentation_GreedyMarkov(TokeniserWithVocabulary):
     """
     First computes the graph of possible token paths through the given string, then samples a random path
     by starting at the end of the string, choosing one random incoming token with probability proportional to how
     many paths it causes to arrive at the current node, following that token back and repeating this process.
     """
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials],
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab,
                  probabilities_to_probabilities: BatchNormalisation=IdentityBatchNormalisation(), minimal_token_length: int=1, decode_backwards: bool=False):
         """
         :param probabilities_to_probabilities: Transformation to apply to the Markov graph's probabilities, which by default

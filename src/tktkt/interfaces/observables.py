@@ -4,16 +4,15 @@ You should import from this file ONLY when you are developing new observers/obse
 the tktkt.evaluators.observing submodule.
 """
 from abc import ABC, abstractmethod
-from typing import TypeVar, Generic, Iterator, Any, Callable
+from typing import TypeVar, Generic, Iterator, Callable
 from pathlib import Path
 
-import numpy.random as npr
 import traceback
 import colorama
 
 from ..paths import TkTkTPaths
 from ..util.interfaces import C, RuntimeIdentifiable
-from ..util.strings import indent, suffixIfNotEmpty, prefixIfNotEmpty
+from ..util.strings import indent
 from ..util.interfaces import Cache, Cacheable
 
 

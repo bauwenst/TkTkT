@@ -1,4 +1,5 @@
-from typing import Union, Iterable, Self
+from typing import Union, Iterable
+from typing_extensions import Self
 from abc import abstractmethod
 from pathlib import Path
 from enum import Enum
@@ -13,7 +14,6 @@ from pickybpe.vocabularisation import EventType, BPETrainer as _BPETrainerBase, 
 from ...preprocessors.boundaries import BoundaryMarker, BoundaryMarkerLocation
 from ...preprocessors.mappers import PseudoByteMapping
 from ...factories.preprocessors import KudoSpaceMarker
-from ...interfaces.artifactories import Artifacts, CacheableArtifactsWithVocabulary
 from ...interfaces.vocabularisers import *
 from ...interfaces.vocabularisers import T_CacheableArtifact
 from ...util.dicts import substituteKey, argmax

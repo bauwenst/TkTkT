@@ -18,7 +18,7 @@ def test_sharedVocabulary():
     ])
 
     for _ in range(20):
-        tokens = tk_samedomain.prepareAndTokenise("expeditious")
+        tokens = tk_samedomain.tokeniseWithPreprocessing("expeditious")
         ids = [tk_samedomain.typeToId(t) for t in tokens]
         print(tokens)
         print(ids)
@@ -39,12 +39,12 @@ def test_differentVocabulary():
     tk1 = IdentityTokeniserWithVocab(IdentityPreprocessor(), Vocab(
         ["a", "b", "c", "d"],
         specials=NoSpecials(),
-        unk_id=4
+        unk=4
     ))
     tk2 = IdentityTokeniserWithVocab(IdentityPreprocessor(), Vocab(
         ["a", "e", "f"],
         specials=NoSpecials(),
-        unk_id=3
+        unk=3
     ))
     tk = StochasticTokeniserMultiplexer_DifferentDomains(
         MultiplexedPreprocessor(
@@ -55,7 +55,7 @@ def test_differentVocabulary():
     )
 
     for _ in range(10):
-        tokens = tk.prepareAndTokenise("a b e &")
+        tokens = tk.tokeniseWithPreprocessing("a b e &")
         ids = [tk.typeToId(t) for t in tokens]
         print(tokens)
         print(ids)

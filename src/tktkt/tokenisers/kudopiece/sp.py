@@ -4,15 +4,14 @@ from typing import Optional
 from sentencepiece import SentencePieceProcessor
 
 from ...interfaces.tokenisers import *
-from ...interfaces.identifiers import NoSpecials, SpecialsExtended
 from ...util.iterables import fst
 from ...vocabularisers.kudopiece.sp import CacheableKudoPieceArtifacts
 
 
-class KudoPieceTokeniser(TokeniserWithVocabulary[WithSpecials]):
+class KudoPieceTokeniser(TokeniserWithVocabulary):
 
     def __init__(self, preprocessor: Preprocessor, model_file: Path, kbest: int=1, smoothing_power: float=1,
-                 vocab: Optional[Vocab[WithSpecials]]=None, specials_if_no_vocab: Optional[SpecialsExtended]=None):
+                 vocab: Optional[Vocab]=None):
         """
         :param kbest: KudoPiece finds the k segmentations s with the highest joint token probabilities P(s)...
         :param smoothing_power: ...and samples across those k proportionally to P(s)^smoothing_power.
@@ -27,19 +26,38 @@ class KudoPieceTokeniser(TokeniserWithVocabulary[WithSpecials]):
         self.core = SentencePieceProcessor()
         self.core.Init(model_file.as_posix())
 
-        # Might be removed in the future depending on how friendly we want to be to people who refuse to works with TkTkT's Artifacts and Vocab.
+        # Might be removed in the future depending on how friendly we want to be to people who refuse to works with TkTkT's Vocab.
         if vocab is None:
-            types = list(map(fst, CacheableKudoPieceArtifacts._loadLikelihoods(model_file.with_suffix(".vocab"))))
-            if specials_if_no_vocab is not None:
-                vocab = Vocab(types, specials=specials_if_no_vocab.specials, unk_id=specials_if_no_vocab.unk)
+            # SentencePiece can add <unk>, <s>, </s>, <pad>. We auto-check for <unk> and for all or none of the others.
+            vocab_path = model_file.with_suffix(".vocab")
+            if not vocab_path.exists():
+                raise RuntimeError("Could not auto-create Vocab. Either put the .vocab file next to the .model file, or pass a Vocab to this constructor.")
+
+            types = list(map(fst, CacheableKudoPieceArtifacts._loadLikelihoods(vocab_path)))
+
+            # Find the UNK
+            unk = types.index("<unk>") if "<unk>" in types else None
+
+            # Find the Specials
+            from ...factories.specials import NoSpecials, LLamaSpecials
+
+            n_specials = ("<s>" in types) + ("</s>" in types) + ("<pad>" in types)
+            if n_specials == 3:
+                specials = LLamaSpecials(PAD=types.index("<pad>"), BOS=types.index("<s>"), EOS=types.index("</s>"))
+            elif n_specials == 0:
+                specials = NoSpecials()
             else:
-                # SentencePiece can add <unk>, <s>, </s>, <pad>. We only check for <unk> because I'm not going to support 16 different combinations.
-                if "<unk>" in types:
-                    unk_id = types.index("<unk>")
-                    types.remove("<unk>")
-                else:
-                    unk_id = None
-                vocab = Vocab(types, specials=NoSpecials(), unk_id=unk_id)
+                raise RuntimeError("Some specials were found in the vocabulary. Please declare them explicitly by passing a Vocab to this constructor.")
+
+            # Take the specials out of the rest of the string types.
+            if unk is not None:
+                types.remove("<unk>")
+            if n_specials == 3:
+                types.remove("<s>")
+                types.remove("</s>")
+                types.remove("<pad>")
+
+            vocab = Vocab(types, specials=specials, unk=unk)
         super().__init__(preprocessor=preprocessor, vocab=vocab)
 
     def tokenise(self, pretoken: str) -> Tokens:

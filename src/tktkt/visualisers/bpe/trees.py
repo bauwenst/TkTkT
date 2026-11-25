@@ -203,7 +203,7 @@ class BpeVisualiser:
         tokens, traces = self._applyMerges_visualised(self.tokeniser._boundary_marker.atomise(pretoken))
         return tokens, traces[-1]
 
-    def prepareAndTokenise_visualised(self, s: str) -> tuple[list[str], str]:
+    def tokeniseWithPreprocessing_visualised(self, s: str) -> tuple[list[str], str]:
         # Run the visualiser on every pretoken in the string
         tokens = []
         trees  = []
@@ -218,7 +218,7 @@ class BpeVisualiser:
     def tokenise_visualised_animated(self, pretoken: str) -> tuple[list[str], list[MergeTrace]]:
         return self._applyMerges_visualised(self.tokeniser._boundary_marker.atomise(pretoken))
 
-    def prepareAndTokenise_visualised_animated(self, s: str) -> tuple[str, str]:
+    def tokeniseWithPreprocessing_visualised_animated(self, s: str) -> tuple[str, str]:
         """
         Same as above but for Beamer.
         We concatenate the pretokens before tokenising, so that the global order of merges also holds among the

@@ -17,8 +17,8 @@ class BoundaryMarkerLocation(str, Enum):  # The str parent allows JSON serialisa
 @dataclass
 class BoundaryMarker:
     substitute: str
-    detached: bool
     location: BoundaryMarkerLocation
+    detached: bool = True
 
     def isolate(self, pretoken: str) -> tuple[str, str]:
         """

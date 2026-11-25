@@ -2,7 +2,7 @@
 
 # TkTkT: the ToKeniser ToolKiT
 A collection of Pythonic subword tokenisers and text preprocessing tools, with full
-backwards- *and* forwards-compatibility with HuggingFace `tokenizers`. One package to rule them all.
+backwards- *and* forwards-compatibility with HuggingFace `transformers`/`tokenizers`. One package to rule them all.
 
 Quick navigation:
 - <a href="#installation">Installation</a>
@@ -160,7 +160,7 @@ Fundamentally, all tokenisers are a `Tokeniser` that have a `Preprocessor`.
 
 - The `Tokeniser` class has two important methods: 
   - `.tokenise(pretoken: str) -> List[str]`: segments a string as-is into parts.
-  - `.prepareAndTokenise(text: str) -> List[str]`: applies the tokeniser's preprocessor and then tokenises each pre-token separately.
+  - `.tokeniseWithPreprocessing(text: str) -> List[str]`: applies the tokeniser's preprocessor and then tokenises each pre-token separately.
 
 - The `Preprocessor` class is a pipeline of three components: 
   1. a non-invertible text mapping
@@ -233,7 +233,7 @@ tktkt_roberta = HuggingFaceTokeniser(hf_roberta)
 sentence = " That's so supercalifragilisticexpialidocious, Günther!"
 print("Full tokenisation pipeline:")
 print("\tHF Tk:", hf_roberta.tokenize(sentence))  # Note the lack of autocompletion on this.
-print("\tTkTkT:", tktkt_roberta.prepareAndTokenise(sentence))
+print("\tTkTkT:", tktkt_roberta.tokeniseWithPreprocessing(sentence))
 print("Only the preprocessing:")
 print("\tTkTkT:", tktkt_roberta.preprocessor.do(sentence))
 ###
@@ -301,6 +301,7 @@ from tktkt.vocabularisers.kudopiece import *
 
 ### Your data iterator goes here.
 from datasets import load_dataset
+
 sentence_corpus = load_dataset("HuggingFaceFW/finewiki", "en", split="train", streaming=True)
 ###
 
@@ -318,7 +319,7 @@ results = trainer.vocabulariseFromHf(sentence_corpus, text_field="text")
 from tktkt.tokenisers.kudopiece import KudoPieceTokeniser
 
 tokeniser = KudoPieceTokeniser(preprocessor=results.preprocessorNative(), model_file=results.getModelFile())
-print(tokeniser.prepareAndTokenise("Hello there, my good friend!"))
+print(tokeniser.tokeniseWithPreprocessing("Hello there, my good friend!"))
 ```
 
 ### Custom preprocessing
@@ -352,11 +353,11 @@ tokeniser = L2R_Greedy(
     vocab=Vocab(
         ["a", "b", "c", "d", "ab", "ba", ".", ",", "▁"],
         specials=NoSpecials(),
-        unk_id=0
+        unk=0
     )
 )
 
-print(tokeniser.prepareAndTokenise("A bad cab, ABBA!"))
+print(tokeniser.tokeniseWithPreprocessing("A bad cab, ABBA!"))
 print(tokeniser.tokenise("abc."))
 ```
 There are many more preprocessing classes available, some pre-made. Check out the `ModernEnglishPreprocessor` 
@@ -396,7 +397,7 @@ Here's a non-exhaustive list of reasons:
 5. The `tokenizers` interface does not allow separating preprocessing from the actual tokenisation algorithm.
    - The `PreTrainedTokenizerBase` class, from which the "slow" (Pythonic) `PreTrainedTokenizer` and "fast" (Rustic) 
       `PreTrainedTokenizerFast` classes both inherit, only declares an end-to-end `.tokenize()` method (equivalent to TkTkT's
-      `.prepareAndTokenise()`). The interface for these subclasses is different enough that both lack features of the other: 
+      `.tokeniseWithPreprocessing()`). The interface for these subclasses is different enough that both lack features of the other: 
       - Whereas `PreTrainedTokenizer` does declare a `._tokenize()` (equivalent to TkTkT's `.tokenise()`), I challenge you
         to find the equivalent for `PreTrainedTokenizerFast`. Best you'll find is `.backend_tokenizer.model.tokenize()`, 
         which outputs unusable objects of class `tokenizers.Token`.

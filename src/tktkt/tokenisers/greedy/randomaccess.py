@@ -11,7 +11,7 @@ from ...interfaces.tokenisers import *
 from ...util.dicts import intersect_dicts
 
 
-class LongestFirst(TokeniserWithVocabulary[WithSpecials]):
+class LongestFirst(TokeniserWithVocabulary):
     """
     Find longest subword through the whole word.
     """
@@ -33,7 +33,7 @@ RA_Greedy = LongestFirst
 FLOTA     = LongestFirst
 
 
-class HighestScoreFirst(TokeniserWithVocabulary[WithSpecials]):
+class HighestScoreFirst(TokeniserWithVocabulary):
     """
     Generalisation of FLOTA that associates an arbitrary score with each type in the vocabulary,
     rather than its length specifically.
@@ -44,7 +44,7 @@ class HighestScoreFirst(TokeniserWithVocabulary[WithSpecials]):
         https://aclanthology.org/2020.lrec-1.486.pdf
     """
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials], scores: dict[str, float], diminish_atoms: bool=False):
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab, scores: dict[str, float], diminish_atoms: bool=False):
         """
         :param diminish_atoms: if True, the score for atoms (~characters) will be the lowest possible.
         """
@@ -97,12 +97,12 @@ class HighestScoreFirst(TokeniserWithVocabulary[WithSpecials]):
 
 from ..bpe._base import MergeList
 
-class LastBPETokenFirst(HighestScoreFirst[WithSpecials]):
+class LastBPETokenFirst(HighestScoreFirst):
     """
     Find youngest BPE subword through the whole word.
     """
 
-    def __init__(self, preprocessor: Preprocessor, bpe_vocab: Vocab[WithSpecials], bpe_merges: MergeList):
+    def __init__(self, preprocessor: Preprocessor, bpe_vocab: Vocab, bpe_merges: MergeList):
         from bpe_knockout.model.graph import MergeGraph
         scores = dict()
 

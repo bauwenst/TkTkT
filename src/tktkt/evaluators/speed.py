@@ -12,6 +12,6 @@ def secondsPerTokenisation(tokeniser: Tokeniser, texts: Iterable[str]) -> tuple[
     t = Timer()
     t.start()
     for text in texts:
-        tokeniser.prepareAndTokenise(text)
+        tokeniser.tokeniseWithPreprocessing(text)
         t.lap()
     return t.averageLapTime(), t.stdLapTime()

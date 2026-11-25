@@ -6,6 +6,7 @@ from collections import Counter
 import numpy.random as npr
 
 from .vanilla import BPEArtifacts, CacheableBPEArtifacts
+from ...tokenisers.bpe._base import Vocab, MergeList
 from ...tokenisers.bpe.vanilla import ClassicBPE
 from ...interfaces.vocabularisers import *
 from ...util.iterables import fst
@@ -77,7 +78,7 @@ class _FrequencyBasedRecursivelyDecomposingBPEVocabulariser(UnsupervisedVocabula
         # Get counts and find types
         type_counts = Counter()
         for word, count in word_iterable:
-            for token in self._tokeniser.prepareAndTokenise(word):
+            for token in self._tokeniser.tokeniseWithPreprocessing(word):
                 type_counts[token] += count
         disabled_types = self._selectTypesToTrim(type_counts) & self._getNonAlphabet()
 

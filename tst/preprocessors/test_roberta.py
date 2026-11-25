@@ -91,7 +91,7 @@ def compareWrapper():
 
     mine = HuggingFaceTokeniser(robbert_tokenizer)
     print(robbert_tokenizer.tokenize(s))
-    print(mine.prepareAndTokenise(s))
+    print(mine.tokeniseWithPreprocessing(s))
     print(mine.tokenise(s.replace(" ", "Ġ")))
     print(mine.tokenise(s))
 

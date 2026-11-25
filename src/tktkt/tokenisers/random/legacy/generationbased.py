@@ -1,3 +1,6 @@
+"""
+Legacy regularisers based on enumerating all possible segmentations. Superseded by GRaMPa.
+"""
 from typing import Iterable
 
 import numpy.random as npr
@@ -14,13 +17,13 @@ from ....util.printing import intsep
 from ....util.strings import indicesToTokens
 
 
-class RandomVocabSegmentation_GenerateAll(TokeniserWithVocabulary[WithSpecials]):
+class RandomVocabSegmentation_GenerateAll(TokeniserWithVocabulary):
     """
     Computes how many segmentations the given string has under the vocabulary constraint, selects a random number
     between 0 and that amount, generates that many segmentations deterministically and then returns the next one.
     """
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials]):
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab):
         super().__init__(preprocessor=preprocessor, vocab=vocab)
         self.rng = npr.default_rng(0)
 

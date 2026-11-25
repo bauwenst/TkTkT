@@ -70,6 +70,7 @@ class EnglishDerivator(Derivator):
 
     @classmethod
     def _pathToDefaultPreficesAndSuffices(cls) -> tuple[Path,Path]:
+        from ....vocabularisers.linguistic.dele.native import DEL_DATA
         return (DEL_DATA / "english_prefices.txt", DEL_DATA / "english_suffices.txt")  # TODO: These are sort of Artifacts (from a manual process of collecting prefixes/suffixes)
 
     def segment(self, word: str) -> Optional[tuple[list[str], str, list[str]]]:

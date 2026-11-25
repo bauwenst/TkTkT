@@ -266,13 +266,13 @@ class BackwardSegmentationGraph(SegmentationGraph):  # "Backward" refers to how 
         return grid[0]
 
 
-class GraphTokeniser(TokeniserWithVocabulary[WithSpecials]):
+class GraphTokeniser(TokeniserWithVocabulary):
     """
     Tokeniser that walks a path through a segmentation graph to find a segmentation.
     The default implementation does a single-pass sample where the probability of a path is the product of its edge probabilities.
     """
 
-    def __init__(self, preprocessor: Preprocessor, vocab: Vocab[WithSpecials], seed: int=0):
+    def __init__(self, preprocessor: Preprocessor, vocab: Vocab, seed: int=0):
         super().__init__(preprocessor=preprocessor, vocab=vocab)
         self.rng = npr.default_rng(seed)
 

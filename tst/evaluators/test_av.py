@@ -29,7 +29,7 @@ def smallCorpus():
 
     print("Tokenised corpus:")
     for word in word_corpus:
-        print(word_tokeniser.prepareAndTokenise(word))
+        print(word_tokeniser.tokeniseWithPreprocessing(word))
 
     accessors = getAccessors(word_tokeniser, NamedIterable(list(word_corpus.items()), name="test"), 10000000000)
     for t,i in accessors.vocab.items():

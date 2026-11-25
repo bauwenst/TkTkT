@@ -59,7 +59,7 @@ def tst_reversingprep():
     tk.preprocessor = preprocessor
 
     # Test preprocessor + tokeniser
-    print(tk.prepareAndTokenise(s))
+    print(tk.tokeniseWithPreprocessing(s))
 
     # ---
     pretokens = preprocessor.do(s)
