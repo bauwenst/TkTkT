@@ -32,7 +32,7 @@ class Derivator(ABC):
     def _pathToDefaultPreficesAndSuffices(cls) -> tuple[Path,Path]:
         pass
 
-    @classmethod  # TODO: This is basically a combination of TokeniserFactory and Artifacts. Should be pulled out, clearly.
+    @classmethod  # TODO: This is basically a combination of TokeniserFactory and Artefacts. Should be pulled out, clearly.
     def fromFiles(cls, path_prefices: Path=None, path_suffices: Path=None, path_stems: Path=None):
         """
         Can be overridden to support other constructors, but this default will work for most languages.

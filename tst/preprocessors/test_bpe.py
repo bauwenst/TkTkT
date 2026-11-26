@@ -1,4 +1,4 @@
-from tktkt.factories.artifacts import BPE32ki_SlimPajama3M
+from tktkt.factories.artefacts import BPE32ki_SlimPajama3M
 from tktkt.tokenisers.bpe.vanilla import ClassicBPE
 
 

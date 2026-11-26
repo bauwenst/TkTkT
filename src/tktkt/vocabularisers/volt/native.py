@@ -22,8 +22,8 @@ from ..frequency import CountSubstrings, CountCharacters
 from ...evaluators import FutureObserver
 from ...evaluators.entropy import Entropy, TokenUnigramDistribution
 from ...factories.evaluators import evaluateTokeniser
-from ...interfaces import Artifacts, TokeniserWithVocabulary, Vocab
-from ...interfaces.artifactories import CacheableArtifactsWithVocabulary
+from ...interfaces import Artefacts, TokeniserWithVocabulary, Vocab
+from ...interfaces.artefactories import CacheableArtefactsWithVocabulary
 from ...interfaces.identifiers import NoSpecials
 from ...interfaces.vocabularisers import UnsupervisedVocabulariser, T_CacheableArtifact
 from ...util.iterables import snd, most
@@ -77,7 +77,7 @@ class VOLTResults:
         return max(scores.keys(), key=scores.get)
 
 
-class VOLTArtifacts(Artifacts):
+class VOLTArtefacts(Artefacts):
 
     @abstractmethod
     def getResults(self) -> VOLTResults:
@@ -90,7 +90,7 @@ class VOLTArtifacts(Artifacts):
         return len(self.getVocabulary())
 
 
-class CacheableVOLTArtifacts(CacheableArtifactsWithVocabulary, VOLTArtifacts):
+class CacheableVOLTArtefacts(CacheableArtefactsWithVocabulary, VOLTArtefacts):
 
     _STATISTICS_FILENAME = "stats.tsv"
 
@@ -103,7 +103,7 @@ class CacheableVOLTArtifacts(CacheableArtifactsWithVocabulary, VOLTArtifacts):
 
     @classmethod
     def load(cls, cache_path: Path):
-        return CacheableVOLTArtifacts(
+        return CacheableVOLTArtefacts(
             cls._loadTypes(cache_path),
             [VOLTResult(int(s1), int(s2), float(l), float(e)) for s1, s2, l, e in iterateTsv(cache_path / cls._STATISTICS_FILENAME)]
         )
@@ -117,10 +117,10 @@ class CacheableVOLTArtifacts(CacheableArtifactsWithVocabulary, VOLTArtifacts):
 
 OrderedStringCounts = list[tuple[str,int]]
 
-class VOLTVocabulariser(UnsupervisedVocabulariser[CacheableVOLTArtifacts]):
+class VOLTVocabulariser(UnsupervisedVocabulariser[CacheableVOLTArtefacts]):
 
     def __init__(self,
-                 initial_ordered_vocabulary: Artifacts,
+                 initial_ordered_vocabulary: Artefacts,
                  vocab_size_max: int,
                  vocab_size_step: int=1000,
 
@@ -145,7 +145,7 @@ class VOLTVocabulariser(UnsupervisedVocabulariser[CacheableVOLTArtifacts]):
         :param initial_ordered_vocabulary: Seed vocabulary from which the optimal subset will be selected.
                                            The process is repeated for all prefixes of this vocabulary
                                            of sizes n x vocab_size_step, which is why the order of the vocabulary matters.
-                                           (Either you order by frequency as counted in the corpus, or you use the order given by the Artifacts, e.g. BPE ranking.)
+                                           (Either you order by frequency as counted in the corpus, or you use the order given by the Artefacts, e.g. BPE ranking.)
         :param segmenter_for_entropy: If not given, marginal Sinkhorn loss is used to decide the optimal vocabulary.
                                       Else, this should be a fully configured tokeniser whose vocabulary will be swapped out by the Sinkhorn vocabularies.
                                       Do not use a tokeniser which has other internal structures that are tied to the vocabulary (e.g. a BPE or ULM tokeniser).
@@ -170,13 +170,13 @@ class VOLTVocabulariser(UnsupervisedVocabulariser[CacheableVOLTArtifacts]):
         return "volt"
 
     def _cacheType(self):
-        return CacheableVOLTArtifacts
+        return CacheableVOLTArtefacts
 
     def _identifierPartial(self) -> str:
         return shash(f"{self.reorder_vocabulary_by_frequency}+{self.segmenter_for_entropy.getName()}+{self.length_based_distance}"
                      f"{self.vocab_size_step}+{self.vocab_size_max}+{self.max_iterations}+{self.threshold}") + "_" + self.initial_vocabulary.getVocabulary().fingerprint()
 
-    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableVOLTArtifacts:
+    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableVOLTArtefacts:
         return self._vocabulariseFromCounts(
             char_counts=list(CountCharacters(self.preprocessor).vocabulariseFromWordIterable(word_iterable).getFrequencies()),
             token_counts=list(CountSubstrings(self.initial_vocabulary).vocabulariseFromWordIterable(word_iterable).getFrequencies()),
@@ -186,7 +186,7 @@ class VOLTVocabulariser(UnsupervisedVocabulariser[CacheableVOLTArtifacts]):
     def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> T_CacheableArtifact:
         raise NotImplementedError()
 
-    def _vocabulariseFromCounts(self, char_counts: OrderedStringCounts, token_counts: OrderedStringCounts, source: Union[NamedIterable[str],NamedIterable[tuple[str,int]]]) -> CacheableVOLTArtifacts:
+    def _vocabulariseFromCounts(self, char_counts: OrderedStringCounts, token_counts: OrderedStringCounts, source: Union[NamedIterable[str],NamedIterable[tuple[str,int]]]) -> CacheableVOLTArtefacts:
         if self.reorder_vocabulary_by_frequency:
             token_counts = sorted(token_counts, key=lambda t: t[1], reverse=True)
 
@@ -196,7 +196,7 @@ class VOLTVocabulariser(UnsupervisedVocabulariser[CacheableVOLTArtifacts]):
         # Re-create the best solution, just to get the vocabulary.
         _, P = self._solveOptimalTransport(tokens=token_counts[:optimal_seed_size], characters=char_counts, max_iterations=self.max_iterations, length_based_distance=self.length_based_distance)
         conserved_types = self._getPrunedVocabulary(token_counts, char_counts, P, self.threshold)
-        return CacheableVOLTArtifacts(conserved_types, diagnostics.data)
+        return CacheableVOLTArtefacts(conserved_types, diagnostics.data)
 
     def _searchBestSize(self, tokens: OrderedStringCounts, characters: OrderedStringCounts, source: Union[NamedIterable[str],NamedIterable[tuple[str,int]]]) -> tuple[int, VOLTResults]:
         sizes      = []

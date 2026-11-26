@@ -4,14 +4,14 @@ from abc import abstractmethod
 
 import shutil
 
-from ...interfaces import Artifacts, CacheableArtifacts
+from ...interfaces import Artefacts, CacheableArtefacts
 from ...interfaces.vocabularisers import UnidentifiedVocab
 
 
 _NAME_CORPUS = "name.txt"
 
 
-class StringFrequencies(Artifacts):
+class StringFrequencies(Artefacts):
     @abstractmethod
     def getFrequencies(self) -> Iterable[tuple[str,int]]:
         pass
@@ -22,7 +22,7 @@ class StringFrequencies(Artifacts):
 
 
 # Lightweight StringFrequencies artifacts: loaded in memory.
-class CacheableStringFrequencies(CacheableArtifacts, StringFrequencies):
+class CacheableStringFrequencies(CacheableArtefacts, StringFrequencies):
 
     _NAME_COUNTS = "strings.tsv"
 
@@ -59,7 +59,7 @@ class CacheableStringFrequencies(CacheableArtifacts, StringFrequencies):
 
 
 # Heavyweight StringFrequencies artifacts: must stay on disk.
-class CacheableWordFrequencyList(CacheableArtifacts, StringFrequencies):
+class CacheableWordFrequencyList(CacheableArtefacts, StringFrequencies):
 
     _NAME_COUNTS = "words.tsv"
 

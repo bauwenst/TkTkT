@@ -24,8 +24,8 @@ from .specials import BertSpecials, RobertaSpecials
 from ..interfaces import Vocab
 from ..interfaces.identifiers import AutoVocab, WithSpecials, AutoVocabSpecs, UnidentifiedVocab
 from ..tokenisers.predictive.viterbi.objectives_guided import HuggingFaceForBinaryCharacterClassification
-from ..vocabularisers.bpe.vanilla import BPEArtifacts, CacheableBPEArtifacts
-from ..vocabularisers.kudopiece.sp import KudoPieceArtifacts
+from ..vocabularisers.bpe.vanilla import BPEArtefacts, CacheableBPEArtefacts
+from ..vocabularisers.kudopiece.sp import KudoPieceArtefacts
 from ..util.iterables import fst
 from ..paths import relativeToCwd, TkTkTPaths
 from .preprocessors import *
@@ -45,7 +45,7 @@ def getEnglishCANINE() -> HuggingFaceForBinaryCharacterClassification:
     )
 
 
-# class BPE40k_Oscar30M_en(BPEArtifacts):
+# class BPE40k_Oscar30M_en(BPEArtefacts):
 #     """
 #     Trained with the HuggingFace BPE trainer.
 #
@@ -75,7 +75,7 @@ def getEnglishCANINE() -> HuggingFaceForBinaryCharacterClassification:
 #         return self.preprocessorNative()
 
 
-class BPE32ki_SlimPajama3M(BPEArtifacts):
+class BPE32ki_SlimPajama3M(BPEArtefacts):
     """
     Trained with SentencePiece.
 
@@ -94,7 +94,7 @@ class BPE32ki_SlimPajama3M(BPEArtifacts):
 
     def getMerges(self) -> Merges:
         downloaded_merges = Path(hf_hub_download(repo_id="Bauwens/BPE-32k_SlimPajama-3M", filename="merges.txt"))
-        return CacheableBPEArtifacts._loadMerges(file_or_folder=downloaded_merges)
+        return CacheableBPEArtefacts._loadMerges(file_or_folder=downloaded_merges)
 
     def _bakedSpecials(self) -> set[str]:
         return set()
@@ -111,7 +111,7 @@ class BPE32ki_SlimPajama3M(BPEArtifacts):
         return ModernEnglishPreprocessor(marker=RobertaSpaceMarker)
 
 
-class BPEArtifacts_HuggingFace(BPEArtifacts):
+class BPEArtefacts_HuggingFace(BPEArtefacts):
 
     def __init__(self):
         super().__init__()
@@ -152,7 +152,7 @@ class BPEArtifacts_HuggingFace(BPEArtifacts):
         return HuggingFacePreprocessor(AutoTokenizer.from_pretrained(self._checkpointName()))
 
 
-class BPE50k_RobertaBase(BPEArtifacts_HuggingFace):
+class BPE50k_RobertaBase(BPEArtefacts_HuggingFace):
     """
     The BPE tokeniser for RoBERTa-base.
     """
@@ -171,7 +171,7 @@ class BPE50k_RobertaBase(BPEArtifacts_HuggingFace):
         }
 
 
-class KudoPieceArtifacts_HuggingFace(KudoPieceArtifacts):
+class KudoPieceArtefacts_HuggingFace(KudoPieceArtefacts):
     """
     For vocabularies that were not trained with TkTkT and thus have all their IDs predetermined.
     Uses AutoVocab.
@@ -239,7 +239,7 @@ class KudoPieceArtifacts_HuggingFace(KudoPieceArtifacts):
         return preprocessor
 
 
-class KudoPiece30k_BooksWiki_en(KudoPieceArtifacts_HuggingFace):
+class KudoPiece30k_BooksWiki_en(KudoPieceArtefacts_HuggingFace):
     def _checkpointName(self) -> str:
         return "albert/albert-base-v2"
 
@@ -261,7 +261,7 @@ class KudoPiece30k_BooksWiki_en(KudoPieceArtifacts_HuggingFace):
         }
 
 
-class KudoPiece32ki_SlimPajama3M(KudoPieceArtifacts):
+class KudoPiece32ki_SlimPajama3M(KudoPieceArtefacts):
     """
     From the same project as BPE32ki_SlimPajama3M, where it had the same specials.
     """

@@ -1,7 +1,7 @@
 from transformers import AutoTokenizer
 
 from tktkt.factories.tokenisers import Factory_BPE_Pythonic
-from tktkt.factories.artifacts import BPE50k_RobertaBase
+from tktkt.factories.artefacts import BPE50k_RobertaBase
 from tktkt.tokenisers.bpe.vanilla import ClassicBPE
 from tktkt.tokenisers.bpe.guided import GuidedBPEDropout, ConstantCharacterClassifier
 from tktkt.tokenisers.bpe.ensure import EnsuredBPE

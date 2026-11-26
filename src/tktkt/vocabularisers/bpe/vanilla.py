@@ -30,13 +30,13 @@ class BpeTrainerImplementation(Enum):
     SBPE          = 4
 
 
-class BPEArtifacts(Artifacts):
+class BPEArtefacts(Artefacts):
     @abstractmethod
     def getMerges(self) -> list[tuple[str,...]]:
         pass
 
 
-class CacheableBPEArtifacts(CacheableArtifactsWithVocabulary, BPEArtifacts):
+class CacheableBPEArtefacts(CacheableArtefactsWithVocabulary, BPEArtefacts):
 
     def __init__(self, types: list[str], merges: list[tuple[str,...]]):
         super().__init__(types=types)
@@ -98,7 +98,7 @@ class CacheableBPEArtifacts(CacheableArtifactsWithVocabulary, BPEArtifacts):
                     if line.strip("\r\n") and not line.startswith("#version")]
 
 
-class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
+class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtefacts]):
     """
     Create a BPE tokeniser from a corpus.
 
@@ -131,12 +131,12 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
         return "bpe"
 
     def _cacheType(self):
-        return CacheableBPEArtifacts
+        return CacheableBPEArtefacts
 
     def _identifierPartial(self) -> str:
         return shash(repr(self.preprocessor)) + "_" + shash(f"V={self._size}_l={self._max_token_length}_c={self._character_coverage}")
 
-    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableBPEArtifacts:
+    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableBPEArtefacts:
         # Note: The cases that preprocess beforehand do this because the trainers only accept sentences. The other cases do preprocessing internally.
         if self._mode == BpeTrainerImplementation.HUGGINGFACE:
             return self._withHfTrainer(self._preprocessWordsToSentences(word_iterable))
@@ -151,7 +151,7 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
         else:
             raise NotImplementedError()
 
-    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableBPEArtifacts:
+    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableBPEArtefacts:
         # Note: calling self._preprocessSentencesToSentences is up to the individual trainer implementations below.
         if self._mode == BpeTrainerImplementation.BPEASY:
             return self._withBPEasyTrainer(sentence_iterable)
@@ -166,7 +166,7 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
         else:
             raise NotImplementedError()
 
-    def _withBPEasyTrainer(self, sentence_iterable: NamedIterable[str]) -> CacheableBPEArtifacts:
+    def _withBPEasyTrainer(self, sentence_iterable: NamedIterable[str]) -> CacheableBPEArtefacts:
         """
         Produces a pseudo-byte vocabulary with boundary marker. Assumes that the vocabulariser's preprocessor is slightly
         different from the tokeniser's preprocessor, namely that the former does not apply a pseudo-byte mapping nor adds
@@ -189,7 +189,7 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
         types = sorted(vocab, key=vocab.get)
         merges = BPEVocabulariser.deduceMergesFromVocab(types, self._replacement_marker)
 
-        return CacheableBPEArtifacts(types=types, merges=merges)
+        return CacheableBPEArtefacts(types=types, merges=merges)
 
     def _standardiseBPEasyVocab(self, bytes_vocab: dict[bytes,int]) -> dict[str,int]:
         # Convert the byte-level vocabulary to pseudo-byte characters so that it can be written to a text file.
@@ -213,7 +213,7 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
         vocab = {typ.replace(" ", self._replacement_marker.substitute): vocab.get(typ) for typ in vocab}
         return vocab
 
-    def _withSBPETrainer(self, iterable: Union[NamedIterable[tuple[str,int]], NamedIterable[str]], words_not_sentences: bool=False) -> CacheableBPEArtifacts:
+    def _withSBPETrainer(self, iterable: Union[NamedIterable[tuple[str,int]], NamedIterable[str]], words_not_sentences: bool=False) -> CacheableBPEArtefacts:
         import bpe_knockout._lib.sbpe.learn_bpe as sbpe
 
         # Learn merges
@@ -228,13 +228,13 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
             sbpe.learn_bpe(iterables, out_handle, is_dict=words_not_sentences,
                            num_symbols_ori=self._size, total_symbols=True,
                            preprocessor=self.preprocessor, marker=self._marker)
-        merges = CacheableBPEArtifacts._loadMerges(stream_merges_to)
+        merges = CacheableBPEArtefacts._loadMerges(stream_merges_to)
 
         # Deduce vocab
         vocab = BPEVocabulariser.deduceVocabFromMerges(stream_merges_to, partial_alphabet=self.preprocessor.getAlphabet())
-        return CacheableBPEArtifacts(types=sorted(vocab), merges=merges)
+        return CacheableBPEArtefacts(types=sorted(vocab), merges=merges)
 
-    def _withHfTrainer(self, sentence_iterable: NamedIterable[str]) -> CacheableBPEArtifacts:
+    def _withHfTrainer(self, sentence_iterable: NamedIterable[str]) -> CacheableBPEArtefacts:
         """
         HuggingFace equivalent. For German: starts out extremely slow
         (giving an ETA of 500 000 hours), but finishes in under 2 hours.
@@ -270,9 +270,9 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
             data = json.load(handle)
         vocab  = data.get("model", dict()).get("vocab", dict())
         merges = [tuple(m.split(" ")) for m in data.get("model", dict()).get("merges", [])]
-        return CacheableBPEArtifacts(types=sorted(vocab, key=vocab.get), merges=merges)
+        return CacheableBPEArtefacts(types=sorted(vocab, key=vocab.get), merges=merges)
 
-    def _withSentencePieceTrainer(self, word_or_sentence_iterable: NamedIterable, words_not_sentences: bool=False) -> CacheableBPEArtifacts:
+    def _withSentencePieceTrainer(self, word_or_sentence_iterable: NamedIterable, words_not_sentences: bool=False) -> CacheableBPEArtefacts:
         """
         Benchmarks:
             - Training from a HuggingFace dataset, it takes about 2 hours to stream the next 1 million lines.
@@ -314,7 +314,7 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
 
         vocab = self._standardiseSpmVocab(output_prefix.with_suffix(".vocab"), required_chars=self.preprocessor.getAlphabet())
         merges = self.deduceMergesFromVocab(sorted(vocab, key=vocab.get), boundary_marker=self._replacement_marker)
-        return CacheableBPEArtifacts(types=sorted(vocab, key=vocab.get), merges=merges)
+        return CacheableBPEArtefacts(types=sorted(vocab, key=vocab.get), merges=merges)
 
     def _standardiseSpmVocab(self, spm_vocab: Path, required_chars: Iterable[str]) -> dict[str,int]:
         from ..kudopiece.sp import EXOTIC_SCRIPT_PRETOKEN_SEPARATOR
@@ -385,9 +385,9 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
 
         return vocab
 
-    def _withChizhovTrainer(self, iterable: NamedIterable, words_not_sentences: bool=False) -> CacheableBPEArtifacts:
+    def _withChizhovTrainer(self, iterable: NamedIterable, words_not_sentences: bool=False) -> CacheableBPEArtefacts:
         # We define a vocabulariser on-the-fly to deal with preprocessing.
-        class BPEVocabulariser_Chizhov(_VocabulariserWithChizhovBackend[CacheableBPEArtifacts]):
+        class BPEVocabulariser_Chizhov(_VocabulariserWithChizhovBackend[CacheableBPEArtefacts]):
             def __init__(self, preprocessor: Preprocessor, vocab_size: int, character_coverage: float, max_type_length: int):
                 super().__init__(preprocessor=preprocessor, backend=_ChizhovBackend_BPE(
                     preprocessor=preprocessor,
@@ -400,12 +400,12 @@ class BPEVocabulariser(UnsupervisedVocabulariser[CacheableBPEArtifacts]):
                 return "bpe"
 
             def _cacheType(self):
-                return CacheableBPEArtifacts
+                return CacheableBPEArtefacts
 
-            def _dumpToArtifacts(self, dump_path: Path) -> CacheableBPEArtifacts:
-                return CacheableBPEArtifacts(
-                    types=CacheableBPEArtifacts._loadTypes(dump_path),
-                    merges=CacheableBPEArtifacts._loadMerges(dump_path)
+            def _dumpToArtefacts(self, dump_path: Path) -> CacheableBPEArtefacts:
+                return CacheableBPEArtefacts(
+                    types=CacheableBPEArtefacts._loadTypes(dump_path),
+                    merges=CacheableBPEArtefacts._loadMerges(dump_path)
                 )
 
         vocabulariser = BPEVocabulariser_Chizhov(
@@ -539,9 +539,9 @@ class _ChizhovBackend_BPE(_BPETrainerBase):
         logger.info(f'Dumping model to {folder.as_posix()}...')
 
         # Vocab
-        CacheableBPEArtifacts._storeTypes(folder,
-            [typ.str for typ in sorted(filter(lambda token: token != self.unk_token, state.str2token.values()), key=lambda token: token.id)]
-        )
+        CacheableBPEArtefacts._storeTypes(folder,
+                                          [typ.str for typ in sorted(filter(lambda token: token != self.unk_token, state.str2token.values()), key=lambda token: token.id)]
+                                          )
 
         # Merges
         def validate_characters(token: str) -> str:
@@ -550,12 +550,12 @@ class _ChizhovBackend_BPE(_BPETrainerBase):
                     raise ValueError(f"Token contains invalid character: {repr(c)}.")
             return token
 
-        CacheableBPEArtifacts._storeMerges(folder,
-            (
+        CacheableBPEArtefacts._storeMerges(folder,
+                                           (
                 [validate_characters(part.str) for part in parts]
                 for event_type, parts, _ in state.events if event_type == EventType.MERGE
             )
-        )
+                                           )
         return folder
 
 
@@ -564,8 +564,8 @@ class _VocabulariserWithChizhovBackend(UnsupervisedVocabulariser[T_CacheableArti
     Puts a Vocabulariser interface around the pickybpe package.
     Supports word frequency files, HuggingFace datasets, ... which were not supported by the original codebase.
 
-    Since the pickybpe package does not depend on TkTkT, its trainer doesn't output Artifacts but a path. This path
-    will have to be converted to the relevant Artifacts by subclasses of this class, depending on the format written
+    Since the pickybpe package does not depend on TkTkT, its trainer doesn't output Artefacts but a path. This path
+    will have to be converted to the relevant Artefacts by subclasses of this class, depending on the format written
     by the trainer.
     """
 
@@ -577,13 +577,13 @@ class _VocabulariserWithChizhovBackend(UnsupervisedVocabulariser[T_CacheableArti
         return shash(repr(self.preprocessor)) + "_" + shash(self._backend.__repr__args__())
 
     @abstractmethod
-    def _dumpToArtifacts(self, dump_path: Path) -> T_CacheableArtifact:
+    def _dumpToArtefacts(self, dump_path: Path) -> T_CacheableArtifact:
         pass
 
     def _vocabulariseFromPretokenCounts(self, pretoken_iterable: NamedIterable[tuple[str,int]]) -> T_CacheableArtifact:
         """Does no preprocessing."""
         dump_path = self._backend._fit_from_counts(Counter(dict(pretoken_iterable)), self._cachePath(pretoken_iterable.name), logging_step=100)
-        return self._dumpToArtifacts(dump_path)
+        return self._dumpToArtefacts(dump_path)
 
     def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> T_CacheableArtifact:
         return self._vocabulariseFromPretokenCounts(self._preprocessWordsToPretokenCounts(word_iterable))

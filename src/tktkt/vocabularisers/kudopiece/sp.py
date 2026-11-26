@@ -38,7 +38,7 @@ class KudoPieceArguments:
     num_sub_iterations: int=2
 
 
-class KudoPieceArtifacts(Artifacts):
+class KudoPieceArtefacts(Artefacts):
     @abstractmethod
     def getModelFile(self) -> Path:
         pass
@@ -48,7 +48,7 @@ class KudoPieceArtifacts(Artifacts):
         pass
 
 
-class CacheableKudoPieceArtifacts(KudoPieceArtifacts, CacheableArtifacts):
+class CacheableKudoPieceArtefacts(KudoPieceArtefacts, CacheableArtefacts):
     def __init__(self, unigram_log_likelihoods: list[tuple[str,float]], existing_model_path: Path):
         super().__init__()
         self._types_and_logp = unigram_log_likelihoods
@@ -99,7 +99,7 @@ class CacheableKudoPieceArtifacts(KudoPieceArtifacts, CacheableArtifacts):
                 yield typ, float(logp)
 
 
-class KudoPieceVocabulariser(UnsupervisedVocabulariser[CacheableKudoPieceArtifacts]):
+class KudoPieceVocabulariser(UnsupervisedVocabulariser[CacheableKudoPieceArtefacts]):
     """
     Wrapper around the SentencePiece trainer for KudoPiece.
     This trainer has quite a large memory footprint. Expect every million sentences to consume about 80 GiB of RAM
@@ -193,7 +193,7 @@ class KudoPieceVocabulariser(UnsupervisedVocabulariser[CacheableKudoPieceArtifac
         return shash(repr(self.preprocessor)) + "_" + shash(f"V={self._size}_{repr(self._arguments)}")
 
     def _cacheType(self):
-        return CacheableKudoPieceArtifacts
+        return CacheableKudoPieceArtefacts
 
     def _effectivisePreprocessor(self) -> Preprocessor:  # It is expected that all preprocessors used with this vocabulariser add a space in front of words, as this is the only way to make SP produce its underscore marker.
         from ...factories.preprocessors import PretokeniserSequence, MapperAsPretokeniser, ReplaceBoundary, KudoSpaceMarker
@@ -206,7 +206,7 @@ class KudoPieceVocabulariser(UnsupervisedVocabulariser[CacheableKudoPieceArtifac
             ])
         )
 
-    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableKudoPieceArtifacts:
+    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableKudoPieceArtefacts:
         """
         FIXME: Currently suffers from https://github.com/google/sentencepiece/issues/967
         """
@@ -215,13 +215,13 @@ class KudoPieceVocabulariser(UnsupervisedVocabulariser[CacheableKudoPieceArtifac
             is_wordfile=True
         )
 
-    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableKudoPieceArtifacts:
+    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableKudoPieceArtefacts:
         return self._withSentencepieceTrainer(
             self._preprocessSentencesToSentences(sentence_iterable, sep=EXOTIC_SCRIPT_PRETOKEN_SEPARATOR),
             is_wordfile=False
         )
 
-    def _withSentencepieceTrainer(self, string_iterable: NamedIterable[str], is_wordfile: bool=False) -> CacheableKudoPieceArtifacts:
+    def _withSentencepieceTrainer(self, string_iterable: NamedIterable[str], is_wordfile: bool=False) -> CacheableKudoPieceArtefacts:
         output_folder = self._cachePath(string_iterable.name)
 
         required_characters = self.preprocessor.getAlphabet()
@@ -251,8 +251,8 @@ class KudoPieceVocabulariser(UnsupervisedVocabulariser[CacheableKudoPieceArtifac
 
         vocab_path = output_folder / "spm.vocab"
         model_path = output_folder / "spm.model"
-        return CacheableKudoPieceArtifacts(
-            unigram_log_likelihoods=list(CacheableKudoPieceArtifacts._loadLikelihoods(vocab_path)),
+        return CacheableKudoPieceArtefacts(
+            unigram_log_likelihoods=list(CacheableKudoPieceArtefacts._loadLikelihoods(vocab_path)),
             existing_model_path=model_path
         )
 

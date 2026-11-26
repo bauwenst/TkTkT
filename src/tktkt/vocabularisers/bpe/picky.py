@@ -9,13 +9,13 @@ from collections import defaultdict
 from pickybpe.vocabularisation import logger, EventType, PickyBPETrainer as _PickyBPETrainerBase
 from pickybpe.segmentation import Token, MergeEventIds, SplitEventIds, SplitResults
 
-from ...interfaces import Artifacts
-from ...interfaces.artifactories import CacheableArtifactsWithVocabulary
+from ...interfaces import Artefacts
+from ...interfaces.artefactories import CacheableArtefactsWithVocabulary
 from ...interfaces.vocabularisers import UnidentifiedVocab
 from ...interfaces.tokenisers import *
 from .vanilla import _VocabulariserWithChizhovBackend, _ChizhovTrainingContext
 
-__all__ = ["PickyBPEVocabulariser", "Event", "PickyBPEArtifacts", "CacheablePickyBPEArtifacts"]
+__all__ = ["PickyBPEVocabulariser", "Event", "PickyBPEArtefacts", "CacheablePickyBPEArtefacts"]
 
 
 @dataclass
@@ -24,7 +24,7 @@ class Event:
     is_merge: bool  # If true, these tokens are concatenated. If false, the concatenation of these tokens is split into them.
 
 
-class PickyBPEArtifacts(Artifacts):
+class PickyBPEArtefacts(Artefacts):
 
     @abstractmethod
     def getInternalTypes(self) -> UnidentifiedVocab:
@@ -35,7 +35,7 @@ class PickyBPEArtifacts(Artifacts):
         pass
 
 
-class CacheablePickyBPEArtifacts(CacheableArtifactsWithVocabulary, PickyBPEArtifacts):
+class CacheablePickyBPEArtefacts(CacheableArtefactsWithVocabulary, PickyBPEArtefacts):
 
     _NAME_EVENTS = "events.txt"
 
@@ -71,7 +71,7 @@ class CacheablePickyBPEArtifacts(CacheableArtifactsWithVocabulary, PickyBPEArtif
                     raise ValueError(f"Token contains invalid character: {repr(c)}.")  # TODO: Probably should not throw an error when writing a vocabulary! We already have a solution for this in _storeTypes.
             return token
 
-        with open(folder / CacheablePickyBPEArtifacts._NAME_EVENTS, "w", encoding="utf-8") as f:
+        with open(folder / CacheablePickyBPEArtefacts._NAME_EVENTS, "w", encoding="utf-8") as f:
             for event in self._events:
                 f.write(f"{'+' if event.is_merge else '-'} {' '.join(validate_merge_characters(part) for part in event.tokens)}\n")
 
@@ -79,7 +79,7 @@ class CacheablePickyBPEArtifacts(CacheableArtifactsWithVocabulary, PickyBPEArtif
 
     @classmethod
     def exists(cls, cache_path: Path) -> bool:
-        return super().exists(cache_path) and (cache_path / CacheablePickyBPEArtifacts._NAME_EVENTS).exists()
+        return super().exists(cache_path) and (cache_path / CacheablePickyBPEArtefacts._NAME_EVENTS).exists()
 
     @classmethod
     def load(cls, cache_path: Path) -> Self:
@@ -87,10 +87,10 @@ class CacheablePickyBPEArtifacts(CacheableArtifactsWithVocabulary, PickyBPEArtif
         if not cache_path.is_dir():
             cache_path = cache_path.parent
 
-        return CacheablePickyBPEArtifacts(
+        return CacheablePickyBPEArtefacts(
             present_types=cls._loadTypes(cache_path),
             all_types=cls._loadTypes(cache_path, stem="vocab_internal"),
-            events=cls._eventsFromSmallFormat(cache_path / CacheablePickyBPEArtifacts._NAME_EVENTS)
+            events=cls._eventsFromSmallFormat(cache_path / CacheablePickyBPEArtefacts._NAME_EVENTS)
         )
 
     ####################################################################################################################
@@ -237,7 +237,7 @@ class _ChizhovBackend_PickyBPE_SmallFormat(_PickyBPETrainerBase):
         return folder
 
 
-class PickyBPEVocabulariser(_VocabulariserWithChizhovBackend[CacheablePickyBPEArtifacts]):
+class PickyBPEVocabulariser(_VocabulariserWithChizhovBackend[CacheablePickyBPEArtefacts]):
 
     def __init__(self, preprocessor: Preprocessor, vocab_size: int, picky_threshold: float, character_coverage: float, max_type_length: int):
         super().__init__(preprocessor=preprocessor, backend=_ChizhovBackend_PickyBPE_SmallFormat(
@@ -252,13 +252,13 @@ class PickyBPEVocabulariser(_VocabulariserWithChizhovBackend[CacheablePickyBPEAr
         return "pickybpe"
 
     def _cacheType(self):
-        return CacheablePickyBPEArtifacts
+        return CacheablePickyBPEArtefacts
 
-    def _dumpToArtifacts(self, dump_path: Path) -> CacheablePickyBPEArtifacts:
-        vocab_all     = CacheablePickyBPEArtifacts._simpleVocabularyFromVerboseFormat(dump_path, only_present=False)
-        vocab_present = CacheablePickyBPEArtifacts._simpleVocabularyFromVerboseFormat(dump_path, only_present=True)
-        events = CacheablePickyBPEArtifacts._eventsFromSmallFormat(dump_path)
-        return CacheablePickyBPEArtifacts(
+    def _dumpToArtefacts(self, dump_path: Path) -> CacheablePickyBPEArtefacts:
+        vocab_all     = CacheablePickyBPEArtefacts._simpleVocabularyFromVerboseFormat(dump_path, only_present=False)
+        vocab_present = CacheablePickyBPEArtefacts._simpleVocabularyFromVerboseFormat(dump_path, only_present=True)
+        events = CacheablePickyBPEArtefacts._eventsFromSmallFormat(dump_path)
+        return CacheablePickyBPEArtefacts(
             present_types=sorted(vocab_present.keys(), key=vocab_present.get),
             all_types=sorted(vocab_all.keys(), key=vocab_all.get),
             events=events

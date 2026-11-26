@@ -305,7 +305,7 @@ class ViterbiTokeniserWithVocabulary(ViterbiTokeniser, TokeniserWithVocabulary):
         TokeniserWithVocabulary.__init__(self, preprocessor=preprocessor.stage1, vocab=vocab)
 
 
-from ....interfaces.artifactories import TokeniserFactory
+from ....interfaces.artefactories import TokeniserFactory
 class AutoViterbiTokeniser(TokeniserFactory):
     """
     Depending on which objectives the tokeniser is instantiated with at runtime, it should have different methods.

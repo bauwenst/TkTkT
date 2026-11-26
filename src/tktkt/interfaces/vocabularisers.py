@@ -7,7 +7,7 @@ from modest.formats.tsv import iterateTsv, countLines
 from modest.interfaces.datasets import ModestDataset
 
 from . import Preprocessor
-from .artifactories import Artifacts, CacheableArtifacts, CacheableArtifactsWithVocabulary
+from .artefactories import Artefacts, CacheableArtefacts, CacheableArtefactsWithVocabulary
 from .identifiers import UnidentifiedVocab
 from ..paths import TkTkTPaths
 from ..util.strings import prefixIfNotEmpty
@@ -15,10 +15,11 @@ from ..util.types import NamedIterable, HuggingfaceDataset, anypartial, generate
 from ..util.interfaces import Cache
 
 __all__ = ["Vocabulariser", "UnsupervisedVocabulariser", "SegmentationSupervisedVocabulariser",
-           "Preprocessor", "NamedIterable", "UnidentifiedVocab", "Artifacts", "CacheableArtifacts", "CacheableArtifactsWithVocabulary"]
+           "Preprocessor", "NamedIterable", "UnidentifiedVocab", "Artefacts", "CacheableArtefacts",
+           "CacheableArtefactsWithVocabulary"]
 
 
-T_CacheableArtifact = TypeVar("T_CacheableArtifact", bound=CacheableArtifacts)
+T_CacheableArtifact = TypeVar("T_CacheableArtifact", bound=CacheableArtefacts)
 
 class Vocabulariser(Cache[T_CacheableArtifact], ABC):
     """

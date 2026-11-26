@@ -5,7 +5,7 @@ from abc import abstractmethod
 from collections import Counter
 import numpy.random as npr
 
-from .vanilla import BPEArtifacts, CacheableBPEArtifacts
+from .vanilla import BPEArtefacts, CacheableBPEArtefacts
 from ...tokenisers.bpe._base import Vocab, MergeList
 from ...tokenisers.bpe.vanilla import ClassicBPE
 from ...interfaces.vocabularisers import *
@@ -13,13 +13,13 @@ from ...util.iterables import fst
 from ...util.strings import shash
 
 
-class AblatedBPEArtifacts(BPEArtifacts):
+class AblatedBPEArtefacts(BPEArtefacts):
     @abstractmethod
     def getAblations(self) -> set[str]:
         pass
 
 
-class CacheableAblatedBPEArtifacts(CacheableBPEArtifacts, AblatedBPEArtifacts):
+class CacheableAblatedBPEArtefacts(CacheableBPEArtefacts, AblatedBPEArtefacts):
     def __init__(self, types: list[str], merges: list[tuple[str,...]], ablated_types: set[str]):
         super().__init__(types=types, merges=merges)
         self._disabled = ablated_types
@@ -49,7 +49,7 @@ class CacheableAblatedBPEArtifacts(CacheableBPEArtifacts, AblatedBPEArtifacts):
         return super().exists(cache_path) and (cache_path / "ablations.txt").exists()
 
 
-class _FrequencyBasedRecursivelyDecomposingBPEVocabulariser(UnsupervisedVocabulariser[CacheableAblatedBPEArtifacts]):
+class _FrequencyBasedRecursivelyDecomposingBPEVocabulariser(UnsupervisedVocabulariser[CacheableAblatedBPEArtefacts]):
     """
     Vocabulariser that finds the types to disable for a RecursivelyDecomposingBPE tokeniser,
     by tokenising a corpus and computing the unigram distribution on which some operation is applied.
@@ -65,7 +65,7 @@ class _FrequencyBasedRecursivelyDecomposingBPEVocabulariser(UnsupervisedVocabula
         return shash(repr(self.preprocessor)) + "_" + shash(" ".join(sorted(self._tokeniser.vocab)))
 
     def _cacheType(self):
-        return CacheableAblatedBPEArtifacts
+        return CacheableAblatedBPEArtefacts
 
     @abstractmethod
     def _selectTypesToTrim(self, type_distribution: Counter[str]) -> set[str]:
@@ -74,7 +74,7 @@ class _FrequencyBasedRecursivelyDecomposingBPEVocabulariser(UnsupervisedVocabula
     def _getNonAlphabet(self) -> set[str]:
         return {t for t in self._tokeniser.vocab if not self._tokeniser.merge_graph.inAlphabet(t)}
 
-    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableAblatedBPEArtifacts:
+    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableAblatedBPEArtefacts:
         # Get counts and find types
         type_counts = Counter()
         for word, count in word_iterable:
@@ -82,13 +82,13 @@ class _FrequencyBasedRecursivelyDecomposingBPEVocabulariser(UnsupervisedVocabula
                 type_counts[token] += count
         disabled_types = self._selectTypesToTrim(type_counts) & self._getNonAlphabet()
 
-        return CacheableAblatedBPEArtifacts(
+        return CacheableAblatedBPEArtefacts(
             types=list(self._tokeniser.types()),
             merges=[tuple(m.split(" ")) for m in self._tokeniser.merge_graph.getRawMerges()],
             ablated_types=disabled_types
         )
 
-    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableAblatedBPEArtifacts:
+    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableAblatedBPEArtefacts:
         return self._vocabulariseFromWords(self._preprocessSentencesToPretokenCounts(sentence_iterable))
 
 

@@ -17,7 +17,7 @@ FILESTEM_SUFFICES = "suffices"
 FILESTEM_STEMS    = "stems"
 
 
-# TODO: Make Artifacts.
+# TODO: Make Artefacts.
 # class
 
 

@@ -1,4 +1,4 @@
-from tktkt.factories.artifacts import BPE50k_RobertaBase
+from tktkt.factories.artefacts import BPE50k_RobertaBase
 from tktkt.factories.tokenisers import Factory_BPE
 from tktkt.tokenisers.random.legacy.generationbased import RandomVocabSegmentation_GenerateAll, indicesToTokens, generateSegmentationIndices_exponentialSpace
 from tktkt.factories.preprocessors import IdentityPreprocessor
@@ -73,7 +73,7 @@ def test_rejection_graph():
     Tests the graph-based uniform segmentation sampler by Cognetta (2024).
     """
     from tktkt.tokenisers.random.legacy.rejectionsampling import RandomVocabSegmentation_RejectionSampling_UniformGraph
-    from tktkt.factories.artifacts import KudoPiece32ki_SlimPajama3M
+    from tktkt.factories.artefacts import KudoPiece32ki_SlimPajama3M
 
     vocab = KudoPiece32ki_SlimPajama3M()
     t = RandomVocabSegmentation_RejectionSampling_UniformGraph(

@@ -5,9 +5,9 @@ import json
 
 from pickybpe.vocabularisation import BPETrainer as _BPETrainerBase, EventType, Token
 
-from .trimmed import CacheableAblatedBPEArtifacts
+from .trimmed import CacheableAblatedBPEArtefacts
 from ...interfaces import Preprocessor
-from ...vocabularisers.bpe.vanilla import _VocabulariserWithChizhovBackend, CacheableBPEArtifacts, _ChizhovTrainingContext
+from ...vocabularisers.bpe.vanilla import _VocabulariserWithChizhovBackend, CacheableBPEArtefacts, _ChizhovTrainingContext
 
 __all__ = ["ScaffoldBPEVocabulariser"]
 
@@ -45,7 +45,7 @@ class _ChizhovBackend_ScaffoldBPE(_BPETrainerBase):
         # Dump extended vocab and merges
         # super()._dump(folder)
         # - Vocab
-        CacheableBPEArtifacts._storeTypes(folder, [
+        CacheableBPEArtefacts._storeTypes(folder, [
             typ.str for typ in sorted(filter(lambda token: token != self.unk_token, state.str2token.values()), key=lambda token: token.id)
         ])
 
@@ -56,12 +56,12 @@ class _ChizhovBackend_ScaffoldBPE(_BPETrainerBase):
                     raise ValueError(f"Token contains invalid character: {repr(c)}.")
             return token
 
-        CacheableBPEArtifacts._storeMerges(folder,
-            (
+        CacheableBPEArtefacts._storeMerges(folder,
+                                           (
                 [validate_characters(part.str) for part in parts]
                 for event_type, parts, _ in state.events if event_type == EventType.MERGE
             )
-        )
+                                           )
 
         # Dump scaffold types with diagnostics
         with open(folder / "ablations.json", "w", encoding="utf-8") as handle:
@@ -77,7 +77,7 @@ class _ChizhovBackend_ScaffoldBPE(_BPETrainerBase):
             }, handle, indent=4)
 
 
-class ScaffoldBPEVocabulariser(_VocabulariserWithChizhovBackend[CacheableAblatedBPEArtifacts]):
+class ScaffoldBPEVocabulariser(_VocabulariserWithChizhovBackend[CacheableAblatedBPEArtefacts]):
 
     def __init__(self, preprocessor: Preprocessor, vocab_size: int, character_coverage: int, max_type_length: int):
         super().__init__(preprocessor=preprocessor, backend=_ChizhovBackend_ScaffoldBPE(
@@ -91,15 +91,15 @@ class ScaffoldBPEVocabulariser(_VocabulariserWithChizhovBackend[CacheableAblated
         return "scaffoldbpe"
 
     def _cacheType(self):
-        return CacheableAblatedBPEArtifacts
+        return CacheableAblatedBPEArtefacts
 
-    def _dumpToArtifacts(self, dump_path: Path) -> CacheableAblatedBPEArtifacts:
+    def _dumpToArtefacts(self, dump_path: Path) -> CacheableAblatedBPEArtefacts:
         with open(dump_path / "ablations.json", "r", encoding="utf-8") as handle:
             deleted = set(json.load(handle).keys())
 
-        return CacheableAblatedBPEArtifacts(
-            types=CacheableBPEArtifacts._loadTypes(dump_path),
-            merges=CacheableBPEArtifacts._loadMerges(dump_path),
+        return CacheableAblatedBPEArtefacts(
+            types=CacheableBPEArtefacts._loadTypes(dump_path),
+            merges=CacheableBPEArtefacts._loadMerges(dump_path),
             ablated_types=deleted
         )
 

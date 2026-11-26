@@ -4,7 +4,7 @@ from ...interfaces.tokenisers import *
 from ...vocabularisers.bpe.picky import *
 from ...util.iterables import sunion
 
-__all__ = ["PickyBPEVocabulariser", "PickyBPE", "PickyBPEArtifacts"]
+__all__ = ["PickyBPEVocabulariser", "PickyBPE", "PickyBPEArtefacts"]
 
 
 class PickyBPE(TokeniserWithVocabulary):
@@ -18,7 +18,7 @@ class PickyBPE(TokeniserWithVocabulary):
         #    in early events. Luckily, the fact that they are needed for events means we can deduce them from the events.
         all_types = set(present_vocab) | sunion(set(e.tokens) for e in events) | {"".join(e.tokens) for e in events}
         verbose_vocab = {t: Token(id=i, str=t, present=t in present_vocab) for i,t in enumerate(all_types)}  # All the other fields are not relevant for the segmenter; e.g., 'left' and 'right' are not needed for merging due to having the merge map, and for splitting we have the SplitResults.
-        merge_map, split_map, splits = CacheablePickyBPEArtifacts._eventsToDataStructures(verbose_vocab, events)
+        merge_map, split_map, splits = CacheablePickyBPEArtefacts._eventsToDataStructures(verbose_vocab, events)
 
         # - Step 2: To recover whether a token is present or not, it should have been split and not merged again.
         merge_map_concatenated = {verbose_vocab[left.str+right.str]: ids for (left,right), ids in merge_map.items()}

@@ -3,7 +3,7 @@ from typing import Union
 from fiject import StreamingMultiHistogram, StreamingVariableGranularityHistogram, BinSpec, VariableGranularityHistogram, FIJECT_DEFAULTS, HistoBars, CacheMode
 
 from ...interfaces.tokenisers import Tokeniser, TokeniserWithVocabulary
-from ...interfaces.artifactories import Artifacts
+from ...interfaces.artefactories import Artefacts
 from ...util.timing import timeit
 from ...util.iterables import streamProgress, allEqual
 from ...util.combinatorics import getLOCKey
@@ -135,7 +135,7 @@ def visualiseCharsVersusTokensRelationships(
     return histo_segmentality.getSummaries(), histo_chars_across_tokens.getSummaries().popitem()[1]
 
 
-def visualiseTypes(vocabulary_sources: list[Union[TokeniserWithVocabulary, Artifacts]], names: list[str]=None):
+def visualiseTypes(vocabulary_sources: list[Union[TokeniserWithVocabulary, Artefacts]], names: list[str]=None):
     """
     Visualises the amount of characters in types of one or more subword vocabularies.
     """
@@ -151,7 +151,7 @@ def visualiseTypes(vocabulary_sources: list[Union[TokeniserWithVocabulary, Artif
     for name,source in zip(names,vocabulary_sources):
         if isinstance(source, Tokeniser):
             type_iterator = source.types()
-        elif isinstance(source, Artifacts):
+        elif isinstance(source, Artefacts):
             type_iterator = source.getVocabulary().keys()
         else:
             raise TypeError

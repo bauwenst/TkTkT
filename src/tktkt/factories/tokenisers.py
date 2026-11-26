@@ -4,7 +4,7 @@ of various tokenisers in the package. The main advantage of a factory
 
 Generally, a factory should take three arguments:
     1. Preprocessor, for everything that happens before tokenisation;
-    2. Artifacts, for everything that happens during tokenisation;
+    2. Artefacts, for everything that happens during tokenisation;
     3. Specials, for everything that happens after tokenisation.
 """
 from ..tokenisers.bpe.vanilla import ClassicBPE
@@ -22,11 +22,11 @@ from ..wrappers.multiplexing import StochasticTokeniserSwitch, MultiplexedPrepro
 
 from .preprocessors import *
 from .specials import *
-from .artifacts import *
-from .artifacts import getEnglishCANINE
-from ..interfaces import Artifacts
-from ..vocabularisers.bpe.vanilla import BPEArtifacts
-from ..vocabularisers.kudopiece.sp import KudoPieceArtifacts
+from .artefacts import *
+from .artefacts import getEnglishCANINE
+from ..interfaces import Artefacts
+from ..vocabularisers.bpe.vanilla import BPEArtefacts
+from ..vocabularisers.kudopiece.sp import KudoPieceArtefacts
 
 from modest.interfaces.datasets import ModestDataset
 
@@ -53,7 +53,7 @@ DEFAULT_SPECIALS = UnkedSpecials(NoSpecials())
 ########################################################################################################################
 
 
-from ..interfaces.artifactories import T
+from ..interfaces.artefactories import T
 
 class PrebuiltFactory(TokeniserFactory[T]):
     """
@@ -69,7 +69,7 @@ class PrebuiltFactory(TokeniserFactory[T]):
 
 
 class Factory_BPE(TokeniserFactory[HuggingFaceBPETokeniser]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS, dropout: float=0.0):
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS, dropout: float=0.0):
         self._prep = preprocessor
         self._files = files
         self._specials = specials
@@ -89,7 +89,7 @@ class Factory_BPE(TokeniserFactory[HuggingFaceBPETokeniser]):
 
 
 class Factory_BPE_Pythonic(TokeniserFactory[ClassicBPE]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._prep = preprocessor
         self._files = files
         self._specials = specials
@@ -105,9 +105,9 @@ class Factory_BPE_Pythonic(TokeniserFactory[ClassicBPE]):
 # NOTE: I'm considering removing these altogether because the signatures are almost identical to those of the constructors,
 #       but two things are holding me back:
 #   1. There may be users who want to have one single import for all functionality in tktkt, i.e. from tktkt.factories.tokenisers import *, rather than having to go look for them.
-#   2. Factories also abstract over Artifacts and this is useful for idiots who can't use an interface.
+#   2. Factories also abstract over Artefacts and this is useful for idiots who can't use an interface.
 class Factory_BPEKnockout(TokeniserFactory[BPEKnockout]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  reference_segmentations: ModestDataset=None):
         self._prep = preprocessor
         self._files = files
@@ -125,7 +125,7 @@ class Factory_BPEKnockout(TokeniserFactory[BPEKnockout]):
 
 class Factory_ReBPE(TokeniserFactory[ReBPE]):
     def __init__(self, iterations: int, reduced: bool=False,
-                 preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
+                 preprocessor: Preprocessor=None, files: BPEArtefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  reference_segmentations: ModestDataset=None):
         self._prep = preprocessor
         self._files = files
@@ -152,7 +152,7 @@ class Factory_KudoPiece(TokeniserFactory[KudoPieceTokeniser]):
     """
 
     def __init__(self, kbest: int=64, alpha: float=1.0,
-                 preprocessor: Preprocessor=None, files: KudoPieceArtifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
+                 preprocessor: Preprocessor=None, files: KudoPieceArtefacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._prep = preprocessor
         self._files = files
         self._specials = specials
@@ -171,7 +171,7 @@ class Factory_KudoPiece(TokeniserFactory[KudoPieceTokeniser]):
 
 
 class Factory_LeastToken(TokeniserFactory[LeastTokenViterbi]):
-    def __init__(self, preprocessor: Preprocessor=None, files: Artifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
+    def __init__(self, preprocessor: Preprocessor=None, files: Artefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._prep = preprocessor or files.preprocessorEffective()
         self._specials = specials
@@ -185,7 +185,7 @@ class Factory_LeastToken(TokeniserFactory[LeastTokenViterbi]):
 
 
 class Factory_LeastToken_BPEKnockout(TokeniserFactory[LeastTokenViterbi]):
-    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
+    def __init__(self, preprocessor: Preprocessor=None, files: BPEArtefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  reference_segmentations: ModestDataset=None):
         self._files = files
         self._prep = preprocessor or files.preprocessorEffective()
@@ -220,7 +220,7 @@ class Factory_BoMMaSum(TokeniserFactory[BoMMa_Sum]):
     def __init__(self,
                  generator: _ScoreGeneratorUsingCharacterClassifier=BoundaryScoresChosen(LinearPT(-1, +1, negate_as_complement=True)),
                  constraint: type[VocabularyConstraint]=VocabularyConstraintExact,
-                 preprocessor: Preprocessor=None, files: Artifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
+                 preprocessor: Preprocessor=None, files: Artefacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._prep = preprocessor  # TODO: As we know, BoMMa has a two-preprocessor problem.
         self._files = files
         self._specials = specials
@@ -243,7 +243,7 @@ class Factory_BoMMaSum(TokeniserFactory[BoMMa_Sum]):
 
 class Factory_BoMMaSum_FromTransform(Factory_BoMMaSum):
     def __init__(self,
-                 files: Artifacts=KudoPiece32ki_SlimPajama3M(),
+                 files: Artefacts=KudoPiece32ki_SlimPajama3M(),
                  generator: type[_ScoreGeneratorUsingCharacterClassifierForTransform]=BoundaryScoresChosen,
                  score_transform: ProbabilityTransform=LinearPT(-1, +1, negate_as_complement=False),
                  constraint: type[VocabularyConstraint]=VocabularyConstraintExact,
@@ -267,7 +267,7 @@ class Factory_BoMMaProduct(TokeniserFactory[BoMMa_Product]):
     and so that two perfect splits are better than one perfect split.
     """
 
-    def __init__(self, files: Artifacts=KudoPiece32ki_SlimPajama3M(), score_transform: MultiplicativelyBalancedProbabilityTransform=DoublingMBPT(), specials: UnkedSpecials=DEFAULT_SPECIALS):
+    def __init__(self, files: Artefacts=KudoPiece32ki_SlimPajama3M(), score_transform: MultiplicativelyBalancedProbabilityTransform=DoublingMBPT(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
         self.balanced_transform = score_transform
@@ -286,7 +286,7 @@ class Factory_BoMMaProduct(TokeniserFactory[BoMMa_Product]):
 
 
 class Factory_LeastTokenThenProbability(TokeniserFactory[LeastTokenViterbiWithProbabilityTiebreaker]):
-    def __init__(self, files: Artifacts, specials: UnkedSpecials=DEFAULT_SPECIALS):
+    def __init__(self, files: Artefacts, specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
 
@@ -302,7 +302,7 @@ class Factory_LeastTokenThenProbability(TokeniserFactory[LeastTokenViterbiWithPr
 
 
 class Factory_ProbabilityThenLeastToken(TokeniserFactory[ProbabilityViterbiWithLeastTokenTiebreaker]):
-    def __init__(self, files: Artifacts, specials: UnkedSpecials=DEFAULT_SPECIALS):
+    def __init__(self, files: Artefacts, specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
 
@@ -320,7 +320,7 @@ class Factory_ProbabilityThenLeastToken(TokeniserFactory[ProbabilityViterbiWithL
 class Factory_CanineBPEdropout(TokeniserFactory[GuidedBPEDropout]):
 
     def __init__(self, deterministic_threshold: float=None,
-                 files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
+                 files: BPEArtefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS):
         self._files = files
         self._specials = specials
         self.threshold = deterministic_threshold
@@ -370,7 +370,7 @@ class Factory_Switch(TokeniserFactory[StochasticTokeniserSwitch]):
 
 class Factory_GRaMPa(TokeniserFactory[GRaMPa]):
 
-    def __init__(self, preprocessor: Preprocessor=None, vocab_file: Artifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
+    def __init__(self, preprocessor: Preprocessor=None, vocab_file: Artefacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  minimal_length: int=1, temperature: float=1.0, r2l_not_l2r: bool=False):
         self._prep = preprocessor
         self._vocab_file = vocab_file
@@ -397,7 +397,7 @@ class Factory_SwitchyGrampa_ULM(TokeniserFactory[StochasticTokeniserSwitch]):
     the StochasticTokeniserSwitch constructor directly or make your own factory.
     """
 
-    def __init__(self, files: KudoPieceArtifacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
+    def __init__(self, files: KudoPieceArtefacts=KudoPiece32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS,
                  p: float=0.5,
                  temperature: float=1.0, l_min: int=1,
                  kbest: int=1, smoothing_power: float=1.0):
@@ -447,7 +447,7 @@ class Factory_SwitchyGrampa_BPE(TokeniserFactory[StochasticTokeniserSwitch]):
     the StochasticTokeniserSwitch constructor directly or make your own factory.
     """
 
-    def __init__(self, files: BPEArtifacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS, p: float=0.5,
+    def __init__(self, files: BPEArtefacts=BPE32ki_SlimPajama3M(), specials: UnkedSpecials=DEFAULT_SPECIALS, p: float=0.5,
                  temperature: float=1.0, l_min: int=1,
                  dropout: float=0.0):
         self._files = files

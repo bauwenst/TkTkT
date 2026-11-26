@@ -12,15 +12,15 @@ from ...util.iterables import streamProgress
 from ...util.strings import shash
 
 
-class LzwArtifacts(Artifacts):
+class LzwArtefacts(Artefacts):
     pass
 
 
-class CacheableLzwArtifacts(CacheableArtifactsWithVocabulary, LzwArtifacts):
+class CacheableLzwArtefacts(CacheableArtefactsWithVocabulary, LzwArtefacts):
     pass
 
 
-class LzwVocabulariser(UnsupervisedVocabulariser[CacheableLzwArtifacts]):
+class LzwVocabulariser(UnsupervisedVocabulariser[CacheableLzwArtefacts]):
 
     def __init__(self, preprocessor: Preprocessor, vocab_size: int):
         super().__init__(preprocessor=preprocessor)
@@ -33,12 +33,12 @@ class LzwVocabulariser(UnsupervisedVocabulariser[CacheableLzwArtifacts]):
         return shash(repr(self.preprocessor)) + "_" + shash(f"V={self.vocab_size}")
 
     def _cacheType(self):
-        return CacheableLzwArtifacts
+        return CacheableLzwArtefacts
 
-    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableLzwArtifacts:
+    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableLzwArtefacts:
         raise NotImplementedError
 
-    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableLzwArtifacts:
+    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableLzwArtefacts:
         # Load the entire corpus into memory. Every sentence is split into pretokens, and each pretoken is split into characters.
         wprint(f"Loading and preprocessing '{sentence_iterable.name}' into memory...")
         tokens_of_pretokens = list(sentence_iterable.tqdm().flatmap(self.preprocessor.do).map(tuple))
@@ -102,4 +102,4 @@ class LzwVocabulariser(UnsupervisedVocabulariser[CacheableLzwArtifacts]):
                 print("Early termination because vocabulary did not increase in size.")
                 break
 
-        return CacheableLzwArtifacts(types=ordered_vocabulary)
+        return CacheableLzwArtefacts(types=ordered_vocabulary)

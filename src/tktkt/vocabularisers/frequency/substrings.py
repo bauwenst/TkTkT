@@ -14,7 +14,7 @@ class CountSubstrings(UnsupervisedVocabulariser[CacheableStringFrequencies]):
     UnigramDistribution observer.
     """
 
-    def __init__(self, artifacts: Artifacts):
+    def __init__(self, artifacts: Artefacts):
         super().__init__(preprocessor=artifacts.preprocessorEffective())
         self._vocabulary = artifacts.getVocabulary()
 

@@ -15,13 +15,13 @@ from pickybpe.vocabularisation import CountingObjective, Pair, MovingAverage
 from pickybpe.util.counters import *
 
 from .vanilla import Preprocessor, _ChizhovBackend_BPE, _ChizhovTrainingContext, \
-    _VocabulariserWithChizhovBackend, CacheableBPEArtifacts
+    _VocabulariserWithChizhovBackend, CacheableBPEArtefacts
 
 
 __all__ = ["PMIBPEVocabulariser", "SBPEVocabulariser", "DLGBPEVocabulariser", "WordPieceVocabulariser"]
 
 
-class _BPEVocabulariser_DifferentMetric(_VocabulariserWithChizhovBackend[CacheableBPEArtifacts]):  # Analogous to BPEVocabulariser_Chizhov
+class _BPEVocabulariser_DifferentMetric(_VocabulariserWithChizhovBackend[CacheableBPEArtefacts]):  # Analogous to BPEVocabulariser_Chizhov
 
     @abstractmethod
     def _metric_name(self) -> str:
@@ -31,12 +31,12 @@ class _BPEVocabulariser_DifferentMetric(_VocabulariserWithChizhovBackend[Cacheab
         return self._metric_name() + "-bpe"
 
     def _cacheType(self):
-        return CacheableBPEArtifacts
+        return CacheableBPEArtefacts
 
-    def _dumpToArtifacts(self, dump_path: Path) -> CacheableBPEArtifacts:
-        return CacheableBPEArtifacts(
-            types=CacheableBPEArtifacts._loadTypes(dump_path),
-            merges=CacheableBPEArtifacts._loadMerges(dump_path)
+    def _dumpToArtefacts(self, dump_path: Path) -> CacheableBPEArtefacts:
+        return CacheableBPEArtefacts(
+            types=CacheableBPEArtefacts._loadTypes(dump_path),
+            merges=CacheableBPEArtefacts._loadMerges(dump_path)
         )
 
 

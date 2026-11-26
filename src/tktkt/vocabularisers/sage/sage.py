@@ -11,17 +11,17 @@ from ...util.strings import shash
 from .schedules import *
 
 
-class SageArtifacts(Artifacts):
+class SageArtefacts(Artefacts):
     pass
 
 
-class CacheableSageArtifacts(CacheableArtifactsWithVocabulary, SageArtifacts):
+class CacheableSageArtefacts(CacheableArtefactsWithVocabulary, SageArtefacts):
     pass
 
 
-class SageVocabulariser(UnsupervisedVocabulariser[CacheableSageArtifacts]):
+class SageVocabulariser(UnsupervisedVocabulariser[CacheableSageArtefacts]):
 
-    def __init__(self, initial_artifacts: Artifacts, seed: int=0,
+    def __init__(self, initial_artifacts: Artefacts, seed: int=0,
                  vocabulary_schedule: Schedule=DoubleLinearSchedule(262144, 65536, 16384, t_mid=0.5), n_vocab_samples: int=13,
                  embedding_schedule: Dilation=ExponentialDilation(1.35), n_embedding_samples: int=6):
         """
@@ -69,7 +69,7 @@ class SageVocabulariser(UnsupervisedVocabulariser[CacheableSageArtifacts]):
         return "sage"
 
     def _cacheType(self):
-        return CacheableSageArtifacts
+        return CacheableSageArtefacts
 
     def _identifierPartial(self) -> str:
         return shash(repr(self.preprocessor)) + "_" + shash(repr(self.vocabulary_points) + repr(self.recompute_embeddings_at))
@@ -78,10 +78,10 @@ class SageVocabulariser(UnsupervisedVocabulariser[CacheableSageArtifacts]):
     def _toHexString(cls, typ: str) -> str:
         return typ.encode(encoding="utf-8").hex()
 
-    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableSageArtifacts:
+    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableSageArtefacts:
         raise RuntimeError("SaGe operates on contextual corpora, not on word lists.")
 
-    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableSageArtifacts:
+    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableSageArtefacts:
         from sage import SaGe, setSageFolder
 
         hex_vocab = list(map(SageVocabulariser._toHexString, self._initial_artifacts.getVocabulary()))
@@ -119,4 +119,4 @@ class SageVocabulariser(UnsupervisedVocabulariser[CacheableSageArtifacts]):
                 type_string = utf8_bytes.decode("utf-8")  # It is impossible that this cannot decode because the bytes came from UTF-8 encoding.
                 types.append(type_string)
 
-        return CacheableSageArtifacts(types=list(deduplicate(self.preprocessor.getAlphabet() + types)))
+        return CacheableSageArtefacts(types=list(deduplicate(self.preprocessor.getAlphabet() + types)))

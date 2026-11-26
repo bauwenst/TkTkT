@@ -17,15 +17,15 @@ from ...util.arrays import BatchNormalisation
 from ...util.strings import shash
 
 
-class NgramArtifacts(Artifacts):  # TODO: Perhaps we should keep the frequencies...
+class NgramArtefacts(Artefacts):  # TODO: Perhaps we should keep the frequencies...
     pass
 
 
-class CacheableNgramArtifacts(CacheableArtifactsWithVocabulary, NgramArtifacts):
+class CacheableNgramArtefacts(CacheableArtefactsWithVocabulary, NgramArtefacts):
     pass
 
 
-class CountNgrams(UnsupervisedVocabulariser[CacheableNgramArtifacts]):
+class CountNgrams(UnsupervisedVocabulariser[CacheableNgramArtefacts]):
     """
     Count the character N-grams (or 1...N-grams) in a corpus, truncate to the most frequent K, and then select |V| from
     that (randomly or just the top).
@@ -67,9 +67,9 @@ class CountNgrams(UnsupervisedVocabulariser[CacheableNgramArtifacts]):
         return shash(repr(self.preprocessor)) + "_" + shash(f"n={self._n_min},N={self._n_max}_V={self._final_size}")  # TODO: Probably also add the seed.
 
     def _cacheType(self):
-        return CacheableNgramArtifacts
+        return CacheableNgramArtefacts
 
-    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableNgramArtifacts:
+    def _vocabulariseFromWords(self, word_iterable: NamedIterable[tuple[str,int]]) -> CacheableNgramArtefacts:
         folder = self._cachePath(word_iterable.name)
         folder_intermediate = folder / "shards"
         folder_intermediate.mkdir(exist_ok=True)
@@ -162,9 +162,9 @@ class CountNgrams(UnsupervisedVocabulariser[CacheableNgramArtifacts]):
             indices = np.argsort(counts)  # Sorts small-to-big
             types = [types[i] for i in indices[-self._final_size:]]
 
-        return CacheableNgramArtifacts(types=sorted(types, key=lambda t: (len(t), t)))
+        return CacheableNgramArtefacts(types=sorted(types, key=lambda t: (len(t), t)))
 
-    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableNgramArtifacts:
+    def _vocabulariseFromSentences(self, sentence_iterable: NamedIterable[str]) -> CacheableNgramArtefacts:
         if self._sentence_preprocessor is None:
             raise ValueError("Missing sentence preprocessor.")
 

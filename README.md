@@ -93,14 +93,14 @@ results from disk and skip the waiting time.
 #### Type-checking
 I really f\*cking passionately hate when my IDE cannot perform autocompletion because of poor type annotation or design. 
 People have been suffering under the idiocy of `AutoTokenizer` for too long. In TkTkT, everything is as type-annotated as possible, which means:
-- There are no checkpoint strings in TkTkT. There are `Artifacts` objects, which not only declare how to get the results
+- There are no checkpoint strings in TkTkT. There are `Artefacts` objects, which not only declare how to get the results
   of training, but also which `Preprocessor` was used, so that complex preprocessing objects are just known and never have to be stringified.
-- When loading a tokeniser using a `TokeniserFactory` and `Artifacts` (the equivalent of `AutoTokenizer` of a `str`),
+- When loading a tokeniser using a `TokeniserFactory` and `Artefacts` (the equivalent of `AutoTokenizer` of a `str`),
   the exact type of tokeniser is known.
 - The special tokens in a vocabulary appear in autocompletion. For example, for BERT's BPE tokeniser, `tokeniser.vocab.specials.`
   will show `CLS`, `SEP`, `PAD`, `MASK` in your IDE.
 - After training a tokeniser, the results on disk are already parsed into an object for you. When you train a BPE tokeniser,
-  the `results` that come out aren't a dumb file path. It's an `Artifacts` object that has a `.getVocabulary()` and `.getMerges()` method.
+  the `results` that come out aren't a dumb file path. It's an `Artefacts` object that has a `.getVocabulary()` and `.getMerges()` method.
 
 ### Preprocessing
 TkTkT has a rich set of text mappings and pretokenisers that preprocess text before it is tokenised, including
@@ -178,22 +178,22 @@ It can learn from word-count files or from corpora of sentences. It takes a `Pre
 except `Vocabulariser` is for training the tokeniser (vocabularisation) and `Tokeniser` is for inference (segmentation).
 
 #### Loading
-To make it easier to load the results of a vocabularisation run from storage back into Python, there are `Artifacts` classes
+To make it easier to load the results of a vocabularisation run from storage back into Python, there are `Artefacts` classes
 to do this for you. 
 
 For ease-of-use, many `Tokeniser` classes have a `TokeniserFactory` defined for them that simplify the instantiation process.
-Often, a `TokeniserFactory` will take an `Artifacts` object to provide it any files.
+Often, a `TokeniserFactory` will take an `Artefacts` object to provide it any files.
 
 ### Submodules
 The packages is divided into the following submodules:
 - `tktkt.interfaces`: contains the main parent classes from which all other classes derive. 
-  - The most important classes are `TextMapper`, `Pretokeniser`, `Preprocessor`, `Vocabulariser`, `Tokeniser`, `Artifacts`, and `TokeniserFactory`.
+  - The most important classes are `TextMapper`, `Pretokeniser`, `Preprocessor`, `Vocabulariser`, `Tokeniser`, `Artefacts`, and `TokeniserFactory`.
 - `tktkt.preprocessors`: contains all the text preprocessing tools.
 - `tktkt.tokenisers`: contains all the algorithms for splitting text.
 - `tktkt.vocabularisers`: contains all the algorithms for creating vocabularies.
 - `tktkt.evaluators`: contains procedures with which to quantify a `Tokeniser` through inference.
 - `tktkt.factories`: contains a bunch of pre-defined constructor calls, for both vocabularies and tokenisers:
-  - `tktkt.factories.artifacts`: contains classes that load the files for specific tokenisers.
+  - `tktkt.factories.artefacts`: contains classes that load the files for specific tokenisers.
   - `tktkt.factories.tokenisers`: contains tokeniser factories.
   - `tktkt.factories.specials`: contains sets of special identifiers (CLS, SEP, BOS, EOS, ...).
   - `tktkt.factories.preprocessors`: contains a bunch of pre-defined preprocessors so you don't have to.
@@ -272,15 +272,15 @@ tokeniser = HuggingFaceBPETokeniser(
 The best part? You can put this in the same script as the `vocabulariser.vocabulariseFromHf`, right below it.
 All training methods are cached, which means that if the result was computed before, it will be loaded from disk immediately.
 
-If you want to load the result of training in a different project, the way to do it is to first write a `BPEArtifacts` class
+If you want to load the result of training in a different project, the way to do it is to first write a `BPEArtefacts` class
 that knows which preprocessor you used and where to find your results. Once you have this, use the `Factory_BPE` to
 read the artifacts for you.
 
-As an example: I once trained BPE across the first 3 million examples in SlimPajama. The `BPEArtifacts` class for this
+As an example: I once trained BPE across the first 3 million examples in SlimPajama. The `BPEArtefacts` class for this
 specific training run are predefined in TkTkT:
 
 ```python
-from tktkt.factories.artifacts import BPE32ki_SlimPajama3M
+from tktkt.factories.artefacts import BPE32ki_SlimPajama3M
 from tktkt.factories.tokenisers import Factory_BPE
 
 tokeniser = Factory_BPE(files=BPE32ki_SlimPajama3M()).buildTokeniser()

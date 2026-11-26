@@ -3,7 +3,7 @@ from typing import Optional
 from tktkt.tokenisers.predictive.viterbi import *
 from tktkt.factories.preprocessors import RobertaPreprocessor, IdentityPreprocessor
 from tktkt.factories.tokenisers import Factory_BoMMaSum
-from tktkt.factories.artifacts import BPE32ki_SlimPajama3M
+from tktkt.factories.artefacts import BPE32ki_SlimPajama3M
 from tktkt.interfaces.tokenisers import Preprocessor
 from tktkt.interfaces.identifiers import SubwordCollection
 

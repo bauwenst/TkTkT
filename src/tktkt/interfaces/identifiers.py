@@ -130,7 +130,7 @@ class Specials(metaclass=ProhibitDeclaringConstructor):  # This metaclass preven
 
 
 @dataclass
-class NoSpecials(Specials):  # Lives here (tktkt.interfaces) rather than with the rest of the Specials (tktkt.factories) because Artifacts.getVocabulary() needs it for its default argument.
+class NoSpecials(Specials):  # Lives here (tktkt.interfaces) rather than with the rest of the Specials (tktkt.factories) because Artefacts.getVocabulary() needs it for its default argument.
     pass
 
 

@@ -1,5 +1,5 @@
 # from .base import ClassicBPE
-# from .vocabularisation import BPEVocabulariser, BpeTrainerImplementation, BPEArtifacts
+# from .vocabularisation import BPEVocabulariser, BpeTrainerImplementation, BPEArtefacts
 # from .knockout import BPEKnockout, ReBPE, BPEKnockoutVocabulariser
 # from .picky import PickyBPE, PickyBPEVocabulariser
 # from .decomposing import TrimmedBPE, TrimmedBPEVocabulariser
@@ -16,7 +16,7 @@
 # Although a nice way to gather tokeniser classes in one file, it is not wise to do the above if we expect people to
 # use TkTkT in 3rd-party packages which will then get a submodule in TkTkT.
 #
-# For example, bpe_knockout.model.vocabulariser wants to import CacheableBPEArtifacts from tktkt.vocabularisers.bpe.vanilla
+# For example, bpe_knockout.model.vocabulariser wants to import CacheableBPEArtefacts from tktkt.vocabularisers.bpe.vanilla
 # which should work because the latter has nothing to do with bpe_knockout. Yet, we ALSO want to have a submodule
 # tktkt.vocabularisers.bpe.knockout which imports from bpe_knockout.model.vocabulariser. With the above imports uncommented,
 # you will break e.g. all imports from bpe_knockout, because importing from tktkt.vocabularisers.bpe.something first runs all

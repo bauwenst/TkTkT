@@ -5,7 +5,7 @@ from sentencepiece import SentencePieceProcessor
 
 from ...interfaces.tokenisers import *
 from ...util.iterables import fst
-from ...vocabularisers.kudopiece.sp import CacheableKudoPieceArtifacts
+from ...vocabularisers.kudopiece.sp import CacheableKudoPieceArtefacts
 
 
 class KudoPieceTokeniser(TokeniserWithVocabulary):
@@ -33,7 +33,7 @@ class KudoPieceTokeniser(TokeniserWithVocabulary):
             if not vocab_path.exists():
                 raise RuntimeError("Could not auto-create Vocab. Either put the .vocab file next to the .model file, or pass a Vocab to this constructor.")
 
-            types = list(map(fst, CacheableKudoPieceArtifacts._loadLikelihoods(vocab_path)))
+            types = list(map(fst, CacheableKudoPieceArtefacts._loadLikelihoods(vocab_path)))
 
             # Find the UNK
             unk = types.index("<unk>") if "<unk>" in types else None
