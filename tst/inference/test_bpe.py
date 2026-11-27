@@ -16,7 +16,7 @@ def test_classicbpe():
     Test if TkTkT and HuggingFace produce the same tokens using their respective native BPE tokenisers.
     """
     roberta_hf = AutoTokenizer.from_pretrained("roberta-base")
-    roberta_tktkt = Factory_BPE_Pythonic(files=BPE50k_RobertaBase()).buildTokeniser()
+    roberta_tktkt = Factory_BPE_Pythonic(artefacts=BPE50k_RobertaBase()).buildTokeniser()
 
     for obj in English_Celex().generate():
         word = obj.word
@@ -30,7 +30,7 @@ def test_guidedbpe():
     Test if the implementation of guided BPE, which deviates from that of classic BPE, is equivalent to it if the
     dropout probability is 0.
     """
-    base = Factory_BPE_Pythonic(files=BPE50k_RobertaBase()).buildTokeniser()
+    base = Factory_BPE_Pythonic(artefacts=BPE50k_RobertaBase()).buildTokeniser()
     guided_bpe = GuidedBPEDropout(
         base.preprocessor, base.merge_graph.vocab, [" ".join(m.parts) for m in base.merge_graph.merges],
         dropout_probability=ConstantCharacterClassifier(p=0.0), always_dropout_above=None

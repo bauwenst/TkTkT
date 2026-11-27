@@ -7,7 +7,7 @@ def minimalWorkingExample():
 
     from tktkt.factories.tokenisers import Factory_BPE_Pythonic
     from tktkt.factories.artefacts import BPE50k_RobertaBase
-    bpe = Factory_BPE_Pythonic(files=BPE50k_RobertaBase()).buildTokeniser()
+    bpe = Factory_BPE_Pythonic(artefacts=BPE50k_RobertaBase()).buildTokeniser()
 
     viz = BpeVisualiser(bpe)
     tokens, latex = viz.tokeniseWithPreprocessing_visualised_animated("horseshoe")
@@ -38,7 +38,7 @@ def makeBPE2():
     """
     from tktkt.factories.tokenisers import Factory_BPE_Pythonic
     from tktkt.factories.artefacts import BPE50k_RobertaBase
-    return Factory_BPE_Pythonic(files=BPE50k_RobertaBase()).buildTokeniser()
+    return Factory_BPE_Pythonic(artefacts=BPE50k_RobertaBase()).buildTokeniser()
 
 
 def makeBPE3():

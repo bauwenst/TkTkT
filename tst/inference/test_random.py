@@ -20,7 +20,7 @@ def test_segmentationAmount():
     from tktkt.evaluators.fertility import preprocessThenCountValidSegmentations
     from modest.languages.english import English_Celex
 
-    tk = Factory_BPE(files=BPE50k_RobertaBase()).buildTokeniser()
+    tk = Factory_BPE(artefacts=BPE50k_RobertaBase()).buildTokeniser()
     prep = tk.preprocessor
     for obj in English_Celex().generate():
         word = obj.word

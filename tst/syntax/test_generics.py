@@ -181,16 +181,16 @@ def test_tokeniser():
     s: UnkedSpecials = UnkedSpecials(RobertaSpecials(-1, -1, -1, -1), unk=0)
 
     d1: BPE32ki_SlimPajama3M = BPE32ki_SlimPajama3M()
-    f1 = Factory_BPE_Pythonic(files=d1)
+    f1 = Factory_BPE_Pythonic(artefacts=d1)
     t1 = f1.buildTokeniser()
     t1.vocab.specials  # Interestingly, the tokeniser type is inferred (because method types are no problem), but the bug in PyCharm prevents it from filling the TokeniserFactory's typevar using its constructor.
 
     d2 = BPE32ki_SlimPajama3M()
-    f2: TokeniserFactory[ClassicBPE[RobertaSpecials]] = Factory_BPE_Pythonic(files=d2)
+    f2: TokeniserFactory[ClassicBPE[RobertaSpecials]] = Factory_BPE_Pythonic(artefacts=d2)
     t2 = f2.buildTokeniser()
     t2.vocab.specials  # Works
 
     d3 = BPE32ki_SlimPajama3M()
-    f3 = Factory_BPE_Pythonic(files=d3)
+    f3 = Factory_BPE_Pythonic(artefacts=d3)
     t3: ClassicBPE[RobertaSpecials] = f3.buildTokeniser()
     t3.vocab.specials  # Works

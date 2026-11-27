@@ -283,7 +283,7 @@ specific training run are predefined in TkTkT:
 from tktkt.factories.artefacts import BPE32ki_SlimPajama3M
 from tktkt.factories.tokenisers import Factory_BPE
 
-tokeniser = Factory_BPE(files=BPE32ki_SlimPajama3M()).buildTokeniser()
+tokeniser = Factory_BPE(artefacts=BPE32ki_SlimPajama3M()).buildTokeniser()
 ```
 Note again that the preprocessor comes with the artifacts, so the factory doesn't require that you specify it.
 
